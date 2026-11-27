@@ -83,10 +83,10 @@ function generateAndPushVJShader() {
   // 2. Gemini API で ISF/GLSL シェーダーと運用ガイドを生成
   const generated = callGeminiForShader(geminiApiKey, spec);
 
-  // 3. ファイル名生成 (例: 20261127_1100_L4_Geometric_KaleidoTunnel.fs)
+  // 3. ファイル名生成 (例: Geometric_001_20261128_0800.fs)
   const timestamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd_HHmm');
-  const safeSlug = generated.slug.replace(/[^a-zA-Z0-9_-]/g, '');
-  const baseName = `${timestamp}_L${spec.layer}_${spec.categoryCode}_${safeSlug}`;
+  const seqNo = getNextCategoryNumber(githubToken, spec.categoryCode);
+  const baseName = `${spec.categoryCode}_${seqNo}_${timestamp}`;
 
   const shaderPath = `${CONFIG.TARGET_DIR}/${baseName}.fs`;
   const readmePath = `${CONFIG.TARGET_DIR}/${baseName}.md`;
@@ -96,7 +96,7 @@ function generateAndPushVJShader() {
     githubToken,
     shaderPath,
     generated.shaderCode,
-    `feat(shader): add ${baseName}.fs [${spec.categoryName} / Layer ${spec.layer}]`
+    `feat(shader): add ${baseName}.fs [${generated.slug} / Layer ${spec.layer}]`
   );
 
   pushFileToGitHub(
@@ -284,4 +284,44 @@ function pushFileToGitHub(token, filePath, contentText, commitMessage) {
   if (putStatus !== 200 && putStatus !== 201) {
     throw new Error(`GitHub API Error (${putStatus}): ${putRes.getContentText()}`);
   }
+}
+
+/**
+ * GitHub の TARGET_DIR を確認し、指定カテゴリーの次の連番（3桁ゼロ埋め: 001, 002...）を返す
+ */
+function getNextCategoryNumber(token, categoryCode) {
+  const url = `https://api.github.com/repos/${CONFIG.GITHUB_OWNER}/${CONFIG.GITHUB_REPO}/contents/${CONFIG.TARGET_DIR}?ref=${CONFIG.GITHUB_BRANCH}`;
+  const res = UrlFetchApp.fetch(url, {
+    method: 'get',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    },
+    muteHttpExceptions: true
+  });
+
+  if (res.getResponseCode() !== 200) {
+    return '001';
+  }
+
+  const files = JSON.parse(res.getContentText());
+  if (!Array.isArray(files)) {
+    return '001';
+  }
+
+  const pattern = new RegExp(`^${categoryCode}_(\\d+)_.*\\.fs$`);
+  let maxNum = 0;
+
+  for (const f of files) {
+    const m = f.name && f.name.match(pattern);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > maxNum) {
+        maxNum = n;
+      }
+    }
+  }
+
+  return String(maxNum + 1).padStart(3, '0');
 }

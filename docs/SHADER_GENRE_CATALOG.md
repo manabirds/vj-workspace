@@ -5,12 +5,12 @@
 ---
 
 ## 1. ファイル命名規則
-`YYYYMMDD_HHMM_L<Layer>_<Genre>_<ShaderName>.fs`
+`<Category>_<No>_<YYYYMMDD_HHMM>.fs`
 
 - **例**:
-  - `20261127_2100_L4_Techno_BrutalistMonolith.fs`
-  - `20261127_2105_L3_Glitch_ScanlineHUD.fs`
-  - `20261127_2110_L2_Ambient_BioLuminescentFluid.fs`
+  - `Geometric_001_20261128_0800.fs`
+  - `Techno_001_20261128_0900.fs`
+  - `Cyberpunk_001_20261128_1000.fs`
 
 ---
 
