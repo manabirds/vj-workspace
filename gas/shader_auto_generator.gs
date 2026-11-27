@@ -8,7 +8,11 @@ const CONFIG = {
   GITHUB_REPO: 'resolume-vj-shaders',
   GITHUB_BRANCH: 'main',
   TARGET_DIR: 'shaders/inbox',
-  GEMINI_MODEL: 'gemini-4-hydrogen' // 無料枠で使える Gemini 4 モデル
+  GEMINI_MODELS: [
+    'gemini-4-hydrogen',   // 最優先モデル
+    'gemini-3.5-flash',    // 混雑時フォールバック1
+    'gemini-3.5-flash-lite'// 混雑時フォールバック2
+  ]
 };
 
 /**
@@ -145,8 +149,6 @@ function selectShaderSpec() {
  * Gemini API 呼び出し（Structured Output でコードと解説を分離取得）
  */
 function callGeminiForShader(apiKey, spec) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.GEMINI_MODEL}:generateContent?key=${apiKey}`;
-
   const prompt = `
 You are an expert VJ shader programmer specializing in Resolume Arena 7 (ISF 2.0 / GLSL / FFGL).
 Create one original, production-ready ISF 2.0 fragment shader (.fs) for live VJ performances.
@@ -194,36 +196,44 @@ Return a JSON object with:
     muteHttpExceptions: true
   };
 
-  const maxRetries = 3;
   let lastError = null;
+  const maxAttemptsPerModel = 2;
 
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    const response = UrlFetchApp.fetch(url, options);
-    const status = response.getResponseCode();
-    const body = response.getContentText();
+  for (const model of CONFIG.GEMINI_MODELS) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-    if (status !== 200) {
-      lastError = new Error(`Gemini API Error (${status}): ${body}`);
-      console.warn(`Attempt ${attempt} failed: ${lastError.message}`);
-      Utilities.sleep(2000);
-      continue;
-    }
+    for (let attempt = 1; attempt <= maxAttemptsPerModel; attempt++) {
+      const response = UrlFetchApp.fetch(url, options);
+      const status = response.getResponseCode();
+      const body = response.getContentText();
 
-    try {
-      const json = JSON.parse(body);
-      const candidate = json.candidates && json.candidates[0];
-      if (!candidate || !candidate.content || !candidate.content.parts || !candidate.content.parts[0]) {
-        throw new Error(`Empty candidate (finishReason: ${candidate ? candidate.finishReason : 'unknown'})`);
+      if (status !== 200) {
+        lastError = new Error(`[${model}] Gemini API Error (${status}): ${body}`);
+        console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
+        Utilities.sleep(status === 503 || status === 429 ? 5000 : 2000);
+        continue;
       }
-      if (candidate.finishReason === 'MAX_TOKENS') {
-        throw new Error('Response truncated due to MAX_TOKENS');
+
+      try {
+        const json = JSON.parse(body);
+        const candidate = json.candidates && json.candidates[0];
+        if (!candidate || !candidate.content || !candidate.content.parts || !candidate.content.parts[0]) {
+          throw new Error(`Empty candidate (finishReason: ${candidate ? candidate.finishReason : 'unknown'})`);
+        }
+        if (candidate.finishReason === 'MAX_TOKENS') {
+          throw new Error('Response truncated due to MAX_TOKENS');
+        }
+        const text = candidate.content.parts[0].text;
+        const parsed = JSON.parse(text);
+        if (model !== CONFIG.GEMINI_MODELS[0]) {
+          console.log(`Succeeded with fallback model: ${model}`);
+        }
+        return parsed;
+      } catch (e) {
+        lastError = new Error(`[${model}] JSON parse failed on attempt ${attempt}: ${e.message}`);
+        console.warn(lastError.message);
+        Utilities.sleep(2000);
       }
-      const text = candidate.content.parts[0].text;
-      return JSON.parse(text);
-    } catch (e) {
-      lastError = new Error(`JSON parse failed on attempt ${attempt}: ${e.message}`);
-      console.warn(lastError.message);
-      Utilities.sleep(2000);
     }
   }
 
