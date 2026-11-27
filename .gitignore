@@ -1,0 +1,13 @@
+# Cloned external/upstream repositories
+resolume-vj-shaders/
+ffgl-builder/ffgl/
+
+# Build artifacts, generated C++ plugins, logs, and local binaries
+ffgl-builder/build/
+ffgl-builder/plugins/
+dist/
+logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

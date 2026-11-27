@@ -1,0 +1,3 @@
+add_ffgl_plugin(__PLUGIN_NAME__
+    SOURCES __PLUGIN_NAME__.cpp
+)

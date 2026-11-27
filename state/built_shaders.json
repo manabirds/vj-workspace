@@ -1,0 +1,11 @@
+﻿{
+    "shaders/inbox/20261127_1317_L4_Geometric_AstralLotusTunnel.fs":  {
+                                                                          "hash":  "3062181333353DFDC75F0E09312F6406CFC82E08786B626F78040B2D4D607526",
+                                                                          "builtAt":  "2026-11-27T13:22:31.4766129+09:00",
+                                                                          "pluginName":  "20261127_1317_L4_Geometric_AstralLotusTunnel",
+                                                                          "pluginId":  "XO1C",
+                                                                          "inputs":  7,
+                                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\20261127_1317_L4_Geometric_AstralLotusTunnel.dll",
+                                                                          "distDll":  "C:\\workspace\\bird\\vj-workspace\\dist\\dll\\20261127_1317_L4_Geometric_AstralLotusTunnel.dll"
+                                                                      }
+}

@@ -1,0 +1,303 @@
+param(
+    [switch]$Force,
+    [switch]$SkipPull,
+    [string]$ExtraEffectsDir = "$env:USERPROFILE\Documents\Resolume Arena\Extra Effects"
+)
+
+$ErrorActionPreference = "Stop"
+
+$WorkspaceRoot = Split-Path $PSScriptRoot -Parent
+$RepoDir       = Join-Path $WorkspaceRoot "resolume-vj-shaders"
+$ShadersDir    = Join-Path $RepoDir "shaders\inbox"
+$BuilderRoot   = Join-Path $WorkspaceRoot "ffgl-builder"
+$DistDllDir    = Join-Path $WorkspaceRoot "dist\dll"
+$StateDir      = Join-Path $WorkspaceRoot "state"
+$StateFile     = Join-Path $StateDir "built_shaders.json"
+$LogDir        = Join-Path $WorkspaceRoot "logs"
+$LogFile       = Join-Path $LogDir "sync_and_build.log"
+
+New-Item -ItemType Directory -Force -Path $DistDllDir | Out-Null
+New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+New-Item -ItemType Directory -Force -Path $ExtraEffectsDir | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $BuilderRoot "plugins") | Out-Null
+
+function Write-Log([string]$Message) {
+    $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $Message"
+    Write-Host $line
+    Add-Content -Path $LogFile -Value $line -Encoding UTF8
+}
+
+function Format-FloatLiteral([double]$Val) {
+    $s = $Val.ToString("0.0####", [System.Globalization.CultureInfo]::InvariantCulture)
+    if ($s -notmatch '\.') { $s += ".0" }
+    return "${s}f"
+}
+
+# 1. Pull latest shaders from manabirds/resolume-vj-shaders
+if (-not $SkipPull) {
+    if (-not (Test-Path (Join-Path $RepoDir ".git"))) {
+        throw "Shader repository not found at: $RepoDir"
+    }
+    Write-Log "Pulling latest shaders from resolume-vj-shaders..."
+    Push-Location $RepoDir
+    try {
+        git pull --ff-only
+        if ($LASTEXITCODE -ne 0) { throw "git pull failed." }
+    } finally {
+        Pop-Location
+    }
+}
+
+# 2. Locate CMake & C++ Compiler (prefer MSVC x64, fallback to WinLibs MinGW-w64)
+$cmakeCmd = Get-Command cmake -ErrorAction SilentlyContinue
+if ($cmakeCmd) {
+    $cmakeExe = $cmakeCmd.Source
+} elseif (Test-Path "C:\Program Files\CMake\bin\cmake.exe") {
+    $cmakeExe = "C:\Program Files\CMake\bin\cmake.exe"
+} else {
+    throw "CMake not found. Please install CMake."
+}
+
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$hasVS = $false
+if (Test-Path $vswhere) {
+    $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    if ($vsPath) { $hasVS = $true }
+}
+
+$mingwBin = $null
+$buildToolArgs = @()
+if (-not $hasVS) {
+    $gppCmd = Get-Command g++ -ErrorAction SilentlyContinue
+    if ($gppCmd) {
+        $mingwBin = Split-Path $gppCmd.Source -Parent
+    } else {
+        $winlibsGpp = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "g++.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($winlibsGpp) { $mingwBin = $winlibsGpp.DirectoryName }
+    }
+    if (-not $mingwBin) {
+        throw "No C++ compiler found (neither Visual Studio Build Tools nor MinGW-w64)."
+    }
+    $env:PATH = "$mingwBin;$env:PATH"
+    $ninjaExe = Join-Path $mingwBin "ninja.exe"
+    $makeExe  = Join-Path $mingwBin "mingw32-make.exe"
+    if (Test-Path $ninjaExe) {
+        $buildToolArgs = @("-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_C_COMPILER=$mingwBin\gcc.exe", "-DCMAKE_CXX_COMPILER=$mingwBin\g++.exe", "-DCMAKE_MAKE_PROGRAM=$ninjaExe")
+    } elseif (Test-Path $makeExe) {
+        $buildToolArgs = @("-G", "MinGW Makefiles", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_C_COMPILER=$mingwBin\gcc.exe", "-DCMAKE_CXX_COMPILER=$mingwBin\g++.exe", "-DCMAKE_MAKE_PROGRAM=$makeExe")
+    } else {
+        throw "Neither ninja.exe nor mingw32-make.exe found in $mingwBin"
+    }
+}
+
+# 3. Load state/built_shaders.json
+$builtState = @{}
+if (Test-Path $StateFile) {
+    $rawState = Get-Content -Path $StateFile -Raw -Encoding UTF8
+    if ($rawState.Trim().Length -gt 0) {
+        $parsedState = $rawState | ConvertFrom-Json
+        foreach ($prop in $parsedState.PSObject.Properties) {
+            $builtState[$prop.Name] = $prop.Value
+        }
+    }
+}
+
+# 4. Scan .fs files in shaders/inbox
+if (-not (Test-Path $ShadersDir)) {
+    Write-Log "Inbox directory not found: $ShadersDir"
+    exit 0
+}
+
+$fsFiles = Get-ChildItem -Path $ShadersDir -Filter "*.fs" -File | Sort-Object Name
+if ($fsFiles.Count -eq 0) {
+    Write-Log "No .fs files found in $ShadersDir."
+    exit 0
+}
+
+$cppTemplate   = Get-Content -Path (Join-Path $BuilderRoot "templates\ISFPluginTemplate.cpp.in") -Raw -Encoding UTF8
+$cmakeTemplate = Get-Content -Path (Join-Path $BuilderRoot "templates\CMakeLists.txt.in") -Raw -Encoding UTF8
+
+$pendingPlugins = New-Object System.Collections.Generic.List[object]
+
+foreach ($fs in $fsFiles) {
+    $pluginName = [System.IO.Path]::GetFileNameWithoutExtension($fs.Name)
+    $relKey     = "shaders/inbox/$($fs.Name)"
+    $fileHash   = (Get-FileHash -Path $fs.FullName -Algorithm SHA256).Hash
+    $extraDll   = Join-Path $ExtraEffectsDir "$pluginName.dll"
+    $distDll    = Join-Path $DistDllDir "$pluginName.dll"
+
+    $alreadyBuilt = $false
+    if (-not $Force -and $builtState.ContainsKey($relKey)) {
+        if ($builtState[$relKey].hash -eq $fileHash -and (Test-Path $extraDll) -and (Test-Path $distDll)) {
+            $alreadyBuilt = $true
+        }
+    }
+
+    if ($alreadyBuilt) {
+        Write-Log "SKIP (already built): $($fs.Name)"
+        continue
+    }
+
+    Write-Log "PARSING ISF: $($fs.Name)"
+    $rawText = Get-Content -Path $fs.FullName -Raw -Encoding UTF8
+
+    # Extract ISF /*{ ... }*/ JSON block
+    $isfMatch = [regex]::Match($rawText, '(?s)^\s*/\*\s*(\{.*?\})\s*\*/')
+    if (-not $isfMatch.Success) {
+        Write-Log "WARNING: No ISF JSON metadata found in $($fs.Name), skipping."
+        continue
+    }
+
+    $isfJson = $isfMatch.Groups[1].Value | ConvertFrom-Json
+    $glslBody = $rawText.Substring($isfMatch.Length).TrimStart()
+
+    # Build FFGL parameter registrations from ISF INPUTS
+    $paramRegs = ""
+    $inputNames = New-Object System.Collections.Generic.List[string]
+    if ($isfJson.INPUTS) {
+        foreach ($inp in $isfJson.INPUTS) {
+            $pName = [string]$inp.NAME
+            if ([string]::IsNullOrWhiteSpace($pName)) { continue }
+            $pType = if ($inp.TYPE) { ([string]$inp.TYPE).ToLowerInvariant() } else { "float" }
+
+            if ($pType -eq "float") {
+                $def = if ($null -ne $inp.DEFAULT) { [double]$inp.DEFAULT } else { 0.5 }
+                $min = if ($null -ne $inp.MIN)     { [double]$inp.MIN }     else { 0.0 }
+                $max = if ($null -ne $inp.MAX)     { [double]$inp.MAX }     else { 1.0 }
+                $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"$pName`", $(Format-FloatLiteral $def), { $(Format-FloatLiteral $min), $(Format-FloatLiteral $max) } ) );`r`n"
+                $inputNames.Add($pName)
+            } elseif ($pType -eq "bool") {
+                $defBool = if ($inp.DEFAULT) { "true" } else { "false" }
+                $paramRegs += "`t`tAddParam( ffglqs::ParamBool::Create( `"$pName`", $defBool ) );`r`n"
+                $inputNames.Add($pName)
+            } elseif ($pType -eq "long") {
+                $def = if ($null -ne $inp.DEFAULT) { [int]$inp.DEFAULT } else { 0 }
+                $min = if ($null -ne $inp.MIN)     { [double]$inp.MIN } else { 0.0 }
+                $max = if ($null -ne $inp.MAX)     { [double]$inp.MAX } else { 10.0 }
+                $paramRegs += "`t`tAddParam( ffglqs::ParamRange::CreateInteger( `"$pName`", $def, { $(Format-FloatLiteral $min), $(Format-FloatLiteral $max) } ) );`r`n"
+                $inputNames.Add($pName)
+            } else {
+                Write-Log "NOTE: Unsupported ISF INPUT type '$pType' for '$pName' in $($fs.Name)"
+            }
+        }
+    }
+
+    # Remove duplicate uniform declarations if present in GLSL body
+    foreach ($uName in $inputNames) {
+        $glslBody = [regex]::Replace($glslBody, "(?m)^\s*uniform\s+\w+\s+$([regex]::Escape($uName))\s*;.*$", "")
+    }
+    $glslBody = [regex]::Replace($glslBody, '(?m)^\s*#version\s+.*$', '')
+
+    # Inject ISF -> FFGL 4.10 core compatibility defines
+    $compatHeader = @"
+#define RENDERSIZE resolution
+#define TIME time
+#define TIMEDELTA deltaTime
+#define FRAMEINDEX frame
+#define gl_FragColor fragColor
+#define isf_FragNormCoord i_uv
+#define vv_FragNormCoord i_uv
+
+"@
+    $finalGlsl = $compatHeader + $glslBody.TrimStart()
+
+    # Deterministic 4-char FFGL Plugin ID from pluginName
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $idBytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($pluginName))
+    $chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    $pluginId = ""
+    for ($i = 0; $i -lt 4; $i++) {
+        $pluginId += $chars[$idBytes[$i] % $chars.Length]
+    }
+
+    $pluginClass = "ISF_" + ($pluginName -replace '[^A-Za-z0-9_]', '_')
+    $pluginDir   = Join-Path $BuilderRoot "plugins\$pluginName"
+    New-Item -ItemType Directory -Force -Path $pluginDir | Out-Null
+
+    $cppOut = $cppTemplate.Replace("__PLUGIN_CLASS__", $pluginClass)
+    $cppOut = $cppOut.Replace("__PARAM_REGISTRATIONS__", $paramRegs)
+    $cppOut = $cppOut.Replace("__FRAGMENT_SHADER_CODE__", $finalGlsl)
+    $cppOut = $cppOut.Replace("__PLUGIN_ID__", $pluginId)
+    $cppOut = $cppOut.Replace("__PLUGIN_NAME__", $pluginName)
+    Set-Content -Path (Join-Path $pluginDir "$pluginName.cpp") -Value $cppOut -Encoding UTF8
+
+    $cmakeOut = $cmakeTemplate.Replace("__PLUGIN_NAME__", $pluginName)
+    Set-Content -Path (Join-Path $pluginDir "CMakeLists.txt") -Value $cmakeOut -Encoding UTF8
+
+    $pendingPlugins.Add(@{
+        Name       = $pluginName
+        RelKey     = $relKey
+        Hash       = $fileHash
+        PluginId   = $pluginId
+        InputCount = $inputNames.Count
+        ExtraDll   = $extraDll
+        DistDll    = $distDll
+    })
+}
+
+if ($pendingPlugins.Count -eq 0) {
+    Write-Log "All shaders are up to date. Nothing to build."
+    exit 0
+}
+
+# 5. Configure CMake once and build each pending plugin
+$buildDir = Join-Path $BuilderRoot "build"
+Write-Log "Configuring CMake..."
+if ($hasVS) {
+    & $cmakeExe -S $BuilderRoot -B $buildDir -A x64
+} else {
+    & $cmakeExe -S $BuilderRoot -B $buildDir @buildToolArgs
+}
+if ($LASTEXITCODE -ne 0) { throw "CMake configure failed." }
+
+$builtCount = 0
+$failedCount = 0
+
+foreach ($item in $pendingPlugins) {
+    $name = $item.Name
+    Write-Log "Building $name (Release x64)..."
+    if ($hasVS) {
+        & $cmakeExe --build $buildDir --config Release --target $name
+    } else {
+        & $cmakeExe --build $buildDir --target $name
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Log "ERROR: Build failed for $name"
+        $failedCount++
+        continue
+    }
+
+    $dllSource = Join-Path $buildDir "bin\Release\$name.dll"
+    if (-not (Test-Path $dllSource)) {
+        $dllSource = Join-Path $buildDir "bin\$name.dll"
+    }
+    if (-not (Test-Path $dllSource)) {
+        Write-Log "ERROR: Built DLL not found for $name"
+        $failedCount++
+        continue
+    }
+
+    Copy-Item -Path $dllSource -Destination $item.ExtraDll -Force
+    Copy-Item -Path $dllSource -Destination $item.DistDll -Force
+    Write-Log "DEPLOYED: $($item.ExtraDll)"
+    Write-Log "ARCHIVED: $($item.DistDll)"
+
+    $builtState[$item.RelKey] = [PSCustomObject]@{
+        hash       = $item.Hash
+        builtAt    = (Get-Date).ToString("o")
+        pluginName = $name
+        pluginId   = $item.PluginId
+        inputs     = $item.InputCount
+        extraDll   = $item.ExtraDll
+        distDll    = $item.DistDll
+    }
+    $builtCount++
+}
+
+# 6. Persist state/built_shaders.json
+$builtState | ConvertTo-Json -Depth 5 | Set-Content -Path $StateFile -Encoding UTF8
+Write-Log "Sync & build complete. Built: $builtCount, Failed: $failedCount"
+
+if ($failedCount -gt 0) { exit 1 }

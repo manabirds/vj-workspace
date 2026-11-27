@@ -1,0 +1,23 @@
+#include <FFGLSDK.h>
+
+class __PLUGIN_CLASS__ : public ffglqs::Source
+{
+public:
+	__PLUGIN_CLASS__()
+	{
+__PARAM_REGISTRATIONS__
+		SetFragmentShader( fragmentShaderCode );
+	}
+
+private:
+	static constexpr const char* fragmentShaderCode = R"FFGL_ISF_FRAG__(
+__FRAGMENT_SHADER_CODE__
+)FFGL_ISF_FRAG__";
+};
+
+static ffglqs::PluginInstance p = ffglqs::Source::CreatePlugin< __PLUGIN_CLASS__ >(
+	{
+		"__PLUGIN_ID__",
+		"__PLUGIN_NAME__"
+	}
+);
