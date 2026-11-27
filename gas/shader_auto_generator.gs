@@ -161,17 +161,19 @@ Create one original, production-ready ISF 2.0 fragment shader (.fs) for live VJ 
   4. Standard ISF uniforms: RENDERSIZE, TIME, gl_FragCoord, gl_FragColor. Do NOT use external textures or multipass buffers so it compiles cleanly into a single-pass FFGL plugin (.dll).
   5. Avoid syntax errors, undefined functions, or WebGL2-only constructs that fail in standard OpenGL 2.1/3.3/4.1 FFGL compilers.
   6. Output luminance into alpha channel for Layer 3 overlays (gl_FragColor = vec4(col, luma);), or 1.0 for Layer 2 backgrounds.
+  7. Keep shaderCode clean and concise (around 70-130 lines) and guideMarkdown concise (under 25 lines) so the JSON response never truncates.
 
 Return a JSON object with:
 - "slug": Short PascalCase English title (max 24 chars, e.g., "BrutalistMonolith").
 - "shaderCode": Complete raw ISF .fs shader code (no markdown fences).
-- "guideMarkdown": Japanese documentation explaining the theme, target layer (${spec.layer}), recommended Resolume blend mode (Add/Screen/Alpha), and BPM Sync / parameter mapping tips in Markdown table format.
+- "guideMarkdown": Concise Japanese documentation explaining the theme, target layer (${spec.layer}), recommended Resolume blend mode (Add/Screen/Alpha), and parameter mapping table in Markdown.
 `;
 
   const payload = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
-      temperature: 0.9,
+      temperature: 0.85,
+      maxOutputTokens: 8192,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -192,17 +194,40 @@ Return a JSON object with:
     muteHttpExceptions: true
   };
 
-  const response = UrlFetchApp.fetch(url, options);
-  const status = response.getResponseCode();
-  const body = response.getContentText();
+  const maxRetries = 3;
+  let lastError = null;
 
-  if (status !== 200) {
-    throw new Error(`Gemini API Error (${status}): ${body}`);
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const response = UrlFetchApp.fetch(url, options);
+    const status = response.getResponseCode();
+    const body = response.getContentText();
+
+    if (status !== 200) {
+      lastError = new Error(`Gemini API Error (${status}): ${body}`);
+      console.warn(`Attempt ${attempt} failed: ${lastError.message}`);
+      Utilities.sleep(2000);
+      continue;
+    }
+
+    try {
+      const json = JSON.parse(body);
+      const candidate = json.candidates && json.candidates[0];
+      if (!candidate || !candidate.content || !candidate.content.parts || !candidate.content.parts[0]) {
+        throw new Error(`Empty candidate (finishReason: ${candidate ? candidate.finishReason : 'unknown'})`);
+      }
+      if (candidate.finishReason === 'MAX_TOKENS') {
+        throw new Error('Response truncated due to MAX_TOKENS');
+      }
+      const text = candidate.content.parts[0].text;
+      return JSON.parse(text);
+    } catch (e) {
+      lastError = new Error(`JSON parse failed on attempt ${attempt}: ${e.message}`);
+      console.warn(lastError.message);
+      Utilities.sleep(2000);
+    }
   }
 
-  const json = JSON.parse(body);
-  const text = json.candidates[0].content.parts[0].text;
-  return JSON.parse(text);
+  throw lastError;
 }
 
 /**
