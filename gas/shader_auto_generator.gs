@@ -197,12 +197,14 @@ Return a JSON object with:
   };
 
   let lastError = null;
-  const maxAttemptsPerModel = 2;
 
-  for (const model of CONFIG.GEMINI_MODELS) {
+  for (let i = 0; i < CONFIG.GEMINI_MODELS.length; i++) {
+    const model = CONFIG.GEMINI_MODELS[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    // 上位モデル(先頭)は1回のみ試行し、失敗時は即フォールバックする
+    const maxAttempts = (i === 0) ? 1 : 2;
 
-    for (let attempt = 1; attempt <= maxAttemptsPerModel; attempt++) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const response = UrlFetchApp.fetch(url, options);
       const status = response.getResponseCode();
       const body = response.getContentText();
@@ -210,7 +212,12 @@ Return a JSON object with:
       if (status !== 200) {
         lastError = new Error(`[${model}] Gemini API Error (${status}): ${body}`);
         console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
-        Utilities.sleep(status === 503 || status === 429 ? 5000 : 2000);
+        // 429(レート制限)や503(混雑)は同モデルで粘らず即座に次モデルへフォールバック
+        if (status === 429 || status === 503) {
+          Utilities.sleep(1000);
+          break;
+        }
+        Utilities.sleep(2000);
         continue;
       }
 
@@ -232,7 +239,7 @@ Return a JSON object with:
       } catch (e) {
         lastError = new Error(`[${model}] JSON parse failed on attempt ${attempt}: ${e.message}`);
         console.warn(lastError.message);
-        Utilities.sleep(2000);
+        Utilities.sleep(1500);
       }
     }
   }
