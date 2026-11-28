@@ -42,8 +42,11 @@ if (-not $SkipPull) {
     Write-Log "Pulling latest shaders from resolume-vj-shaders..."
     Push-Location $RepoDir
     try {
-        git pull --ff-only
-        if ($LASTEXITCODE -ne 0) { throw "git pull failed." }
+        git pull --rebase --autostash
+        if ($LASTEXITCODE -ne 0) {
+            Write-Log "ERROR: git pull --rebase failed with exit code $LASTEXITCODE"
+            throw "git pull failed."
+        }
     } finally {
         Pop-Location
     }
@@ -142,6 +145,12 @@ foreach ($fs in $fsFiles) {
     Write-Log "PARSING ISF: $($fs.Name)"
     $rawText = Get-Content -Path $fs.FullName -Raw -Encoding UTF8
 
+    # Recover double-escaped \n if the entire shader was saved on a single line
+    if (($rawText -notmatch "`n") -and ($rawText -match '\\n')) {
+        Write-Log "NOTE: Recovering escaped newlines in $($fs.Name)"
+        $rawText = $rawText -replace '\\n', "`r`n"
+    }
+
     # Extract ISF /*{ ... }*/ JSON block
     $isfMatch = [regex]::Match($rawText, '(?s)^\s*/\*\s*(\{.*?\})\s*\*/')
     if (-not $isfMatch.Success) {
@@ -149,7 +158,12 @@ foreach ($fs in $fsFiles) {
         continue
     }
 
-    $isfJson = $isfMatch.Groups[1].Value | ConvertFrom-Json
+    try {
+        $isfJson = $isfMatch.Groups[1].Value | ConvertFrom-Json
+    } catch {
+        Write-Log "WARNING: Invalid ISF JSON in $($fs.Name): $_. Skipping."
+        continue
+    }
     $glslBody = $rawText.Substring($isfMatch.Length).TrimStart()
 
     # Build FFGL parameter registrations from ISF INPUTS
