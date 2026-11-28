@@ -121,6 +121,37 @@ if ($fsFiles.Count -eq 0) {
 $cppTemplate   = Get-Content -Path (Join-Path $BuilderRoot "templates\ISFPluginTemplate.cpp.in") -Raw -Encoding UTF8
 $cmakeTemplate = Get-Content -Path (Join-Path $BuilderRoot "templates\CMakeLists.txt.in") -Raw -Encoding UTF8
 
+$usedDisplayNames = @{}
+foreach ($k in $builtState.Keys) {
+    if (-not $Force -and $builtState[$k].displayName) {
+        $usedDisplayNames[$builtState[$k].displayName] = $true
+    }
+}
+
+function Get-FFGLDisplayName([string]$RawName) {
+    $candidate = $RawName
+    if ($RawName -match '^([A-Za-z0-9]+)_(\d{3})_\d{8}_\d{4}$') {
+        $candidate = "$($Matches[1])_$($Matches[2])"
+    } elseif ($RawName -match '^\d{8}_(\d{4})_L\d+_([A-Za-z0-9]+)_(.+)$') {
+        $catShort = $Matches[2].Substring(0, [Math]::Min(3, $Matches[2].Length))
+        $candidate = "${catShort}_$($Matches[1])_$($Matches[3])"
+    }
+    if ($candidate.Length -gt 16) {
+        $candidate = $candidate.Substring(0, 16)
+    }
+    $final = $candidate
+    $suffixChars = "bcdefghijklmnopqrstuvwxyz23456789"
+    $idx = 0
+    while ($usedDisplayNames.ContainsKey($final) -and $idx -lt $suffixChars.Length) {
+        $sfx = $suffixChars[$idx]
+        $maxBase = [Math]::Min($candidate.Length, 15)
+        $final = $candidate.Substring(0, $maxBase) + $sfx
+        $idx++
+    }
+    $usedDisplayNames[$final] = $true
+    return $final
+}
+
 $pendingPlugins = New-Object System.Collections.Generic.List[object]
 
 foreach ($fs in $fsFiles) {
@@ -225,6 +256,7 @@ foreach ($fs in $fsFiles) {
         $pluginId += $chars[$idBytes[$i] % $chars.Length]
     }
 
+    $displayName = Get-FFGLDisplayName $pluginName
     $pluginClass = "ISF_" + ($pluginName -replace '[^A-Za-z0-9_]', '_')
     $pluginDir   = Join-Path $BuilderRoot "plugins\$pluginName"
     New-Item -ItemType Directory -Force -Path $pluginDir | Out-Null
@@ -233,20 +265,21 @@ foreach ($fs in $fsFiles) {
     $cppOut = $cppOut.Replace("__PARAM_REGISTRATIONS__", $paramRegs)
     $cppOut = $cppOut.Replace("__FRAGMENT_SHADER_CODE__", $finalGlsl)
     $cppOut = $cppOut.Replace("__PLUGIN_ID__", $pluginId)
-    $cppOut = $cppOut.Replace("__PLUGIN_NAME__", $pluginName)
+    $cppOut = $cppOut.Replace("__PLUGIN_NAME__", $displayName)
     Set-Content -Path (Join-Path $pluginDir "$pluginName.cpp") -Value $cppOut -Encoding UTF8
 
     $cmakeOut = $cmakeTemplate.Replace("__PLUGIN_NAME__", $pluginName)
     Set-Content -Path (Join-Path $pluginDir "CMakeLists.txt") -Value $cmakeOut -Encoding UTF8
 
     $pendingPlugins.Add(@{
-        Name       = $pluginName
-        RelKey     = $relKey
-        Hash       = $fileHash
-        PluginId   = $pluginId
-        InputCount = $inputNames.Count
-        ExtraDll   = $extraDll
-        DistDll    = $distDll
+        Name        = $pluginName
+        DisplayName = $displayName
+        RelKey      = $relKey
+        Hash        = $fileHash
+        PluginId    = $pluginId
+        InputCount  = $inputNames.Count
+        ExtraDll    = $extraDll
+        DistDll     = $distDll
     })
 }
 
@@ -299,13 +332,14 @@ foreach ($item in $pendingPlugins) {
     Write-Log "ARCHIVED: $($item.DistDll)"
 
     $builtState[$item.RelKey] = [PSCustomObject]@{
-        hash       = $item.Hash
-        builtAt    = (Get-Date).ToString("o")
-        pluginName = $name
-        pluginId   = $item.PluginId
-        inputs     = $item.InputCount
-        extraDll   = $item.ExtraDll
-        distDll    = $item.DistDll
+        hash        = $item.Hash
+        builtAt     = (Get-Date).ToString("o")
+        pluginName  = $name
+        displayName = $item.DisplayName
+        pluginId    = $item.PluginId
+        inputs      = $item.InputCount
+        extraDll    = $item.ExtraDll
+        distDll     = $item.DistDll
     }
     $builtCount++
 }
