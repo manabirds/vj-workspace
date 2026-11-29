@@ -197,29 +197,40 @@ foreach ($fs in $fsFiles) {
     }
     $glslBody = $rawText.Substring($isfMatch.Length).TrimStart()
 
-    # Build FFGL parameter registrations from ISF INPUTS
+    # Build FFGL parameter registrations from ISF INPUTS (supports INPUTS/parameters and upper/lowercase keys)
     $paramRegs = ""
     $inputNames = New-Object System.Collections.Generic.List[string]
-    if ($isfJson.INPUTS) {
-        foreach ($inp in $isfJson.INPUTS) {
-            $pName = [string]$inp.NAME
+    $inputsList = $null
+    if ($isfJson.INPUTS) { $inputsList = $isfJson.INPUTS }
+    elseif ($isfJson.inputs) { $inputsList = $isfJson.inputs }
+    elseif ($isfJson.parameters) { $inputsList = $isfJson.parameters }
+    elseif ($isfJson.PARAMETERS) { $inputsList = $isfJson.PARAMETERS }
+
+    if ($inputsList) {
+        foreach ($inp in $inputsList) {
+            $pName = if ($inp.NAME) { [string]$inp.NAME } elseif ($inp.name) { [string]$inp.name } else { "" }
             if ([string]::IsNullOrWhiteSpace($pName)) { continue }
-            $pType = if ($inp.TYPE) { ([string]$inp.TYPE).ToLowerInvariant() } else { "float" }
+            $rawType = if ($inp.TYPE) { $inp.TYPE } elseif ($inp.type) { $inp.type } else { "float" }
+            $pType = ([string]$rawType).ToLowerInvariant()
+
+            $rawDef = if ($null -ne $inp.DEFAULT) { $inp.DEFAULT } elseif ($null -ne $inp.default) { $inp.default } else { $null }
+            $rawMin = if ($null -ne $inp.MIN)     { $inp.MIN }     elseif ($null -ne $inp.min)     { $inp.min }     else { $null }
+            $rawMax = if ($null -ne $inp.MAX)     { $inp.MAX }     elseif ($null -ne $inp.max)     { $inp.max }     else { $null }
 
             if ($pType -eq "float") {
-                $def = if ($null -ne $inp.DEFAULT) { [double]$inp.DEFAULT } else { 0.5 }
-                $min = if ($null -ne $inp.MIN)     { [double]$inp.MIN }     else { 0.0 }
-                $max = if ($null -ne $inp.MAX)     { [double]$inp.MAX }     else { 1.0 }
+                $def = if ($null -ne $rawDef) { [double]$rawDef } else { 0.5 }
+                $min = if ($null -ne $rawMin) { [double]$rawMin } else { 0.0 }
+                $max = if ($null -ne $rawMax) { [double]$rawMax } else { 1.0 }
                 $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"$pName`", $(Format-FloatLiteral $def), { $(Format-FloatLiteral $min), $(Format-FloatLiteral $max) } ) );`r`n"
                 $inputNames.Add($pName)
             } elseif ($pType -eq "bool") {
-                $defBool = if ($inp.DEFAULT) { "true" } else { "false" }
+                $defBool = if ($rawDef) { "true" } else { "false" }
                 $paramRegs += "`t`tAddParam( ffglqs::ParamBool::Create( `"$pName`", $defBool ) );`r`n"
                 $inputNames.Add($pName)
-            } elseif ($pType -eq "long") {
-                $def = if ($null -ne $inp.DEFAULT) { [int]$inp.DEFAULT } else { 0 }
-                $min = if ($null -ne $inp.MIN)     { [double]$inp.MIN } else { 0.0 }
-                $max = if ($null -ne $inp.MAX)     { [double]$inp.MAX } else { 10.0 }
+            } elseif ($pType -eq "long" -or $pType -eq "int") {
+                $def = if ($null -ne $rawDef) { [int]$rawDef } else { 0 }
+                $min = if ($null -ne $rawMin) { [double]$rawMin } else { 0.0 }
+                $max = if ($null -ne $rawMax) { [double]$rawMax } else { 10.0 }
                 $paramRegs += "`t`tAddParam( ffglqs::ParamRange::CreateInteger( `"$pName`", $def, { $(Format-FloatLiteral $min), $(Format-FloatLiteral $max) } ) );`r`n"
                 $inputNames.Add($pName)
             } else {

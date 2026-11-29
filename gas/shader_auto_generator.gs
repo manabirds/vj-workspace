@@ -157,7 +157,7 @@ Create one original, production-ready ISF 2.0 fragment shader (.fs) for live VJ 
 - Genre / Visual Style: ${spec.stylePrompt}
 - Target Layer: ${spec.layerRole}
 - Technical Requirements:
-  1. Must be valid ISF 2.0 format starting with /*{ ... }*/ JSON metadata header.
+  1. Must be valid ISF 2.0 format starting with /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ strict JSON metadata header (all keys MUST be double-quoted uppercase like "INPUTS", "NAME", "TYPE", "DEFAULT", "MIN", "MAX" — never use "parameters").
   2. Include 6 to 8 float INPUT parameters (always include "speed" with DEFAULT 0.6~1.0 and "hueShift", plus musical pulse/intensity/geometry controls).
   3. SAFETY & COMFORT: Do NOT create harsh high-frequency strobes or rapid full-screen flashing (avoid fast oscillating blackouts like sin(TIME * 15.0) or abrupt step() flickers). Prefer smooth, hypnotic, musical motion. If you include any "strobe", "flash", or "blink" parameter, its DEFAULT MUST be 0.0 (off by default).
   4. Standard ISF uniforms: RENDERSIZE, TIME, gl_FragCoord, gl_FragColor. Do NOT use external textures or multipass buffers so it compiles cleanly into a single-pass FFGL plugin (.dll).
