@@ -9,7 +9,7 @@ const CONFIG = {
   GITHUB_BRANCH: 'main',
   TARGET_DIR: 'shaders/inbox',
   PENDING_JOB_KEY: 'PENDING_INTERACTION_JOB',
-  SERVICE_TIER: 'flex',      // 'flex' (50%半額) / 'standard'
+  SERVICE_TIER: 'standard',  // 'standard' (安定) / 'flex' (50%半額だが混雑・制限時はUNAVAILABLEになりやすい)
   THINKING_LEVEL: 'low',     // 'low' で思考トークン消費を抑えつつ高品質を維持
   GEMINI_MODELS: [
     'gemini-3.8-flash',      // 最優先（高品質・混雑に強い・background & flex対応）
@@ -295,7 +295,6 @@ Return JSON:
         model: model,
         input: prompt,
         background: true,
-        service_tier: tier,
         generation_config: {
           temperature: 0.85,
           max_output_tokens: 16384,
@@ -315,6 +314,9 @@ Return JSON:
           }
         }
       };
+      if (tier !== 'standard') {
+        payload.service_tier = tier;
+      }
 
       const res = UrlFetchApp.fetch(url, {
         method: 'post',
