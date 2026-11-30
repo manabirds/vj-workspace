@@ -36,24 +36,24 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Cyberpunk',
-    name: 'サイバーパンク＆EDM（ステージレーザー・ホログラム・HUD・オーディオリアクティブ）',
+    name: 'サイバーパンク＆EDM（ステージレーザー・ネオンハイウェイ・エナジーウェーブ）',
     weight: 25,
     layers: [3, 4],
-    prompt: 'High-energy EDM festival stage & Cyberpunk visual. Pick a rich, distinct composition from: sweeping volumetric concert laser fans + strobe-free beat beams, futuristic mecha/cyber HUD target lock + rotating radar rings, neon cyber-city perspective highway, audio-reactive equalizer spectrum arcs, or glowing cybernetic wing/hex-shield energy core.'
+    prompt: 'High-energy EDM festival stage & Cyberpunk visual with BOLD, FAST, FULL-SCREEN MOTION. Pick from: sweeping volumetric concert laser beams fanning across the frame, high-speed neon cyber-city perspective grid/highway flying toward the camera, or pulsing multi-ring energy shockwaves. Do NOT make static/slow HUD radars or thin telemetry scanners.'
   },
   {
     code: 'Abstract',
-    name: 'アブストラクト（極彩色流体・サイケデリック渦・ネオンオーロラ）',
-    weight: 15,
+    name: 'アブストラクト（極彩色プラズマ渦・ネオン流体・オーロラ）',
+    weight: 20,
     layers: [2, 4],
-    prompt: 'Vibrant, high-saturation, dynamic abstract motion! Swirling psychedelic plasma vortex, iridescent neon liquid metal, fast-flowing bioluminescent aurora ribbons, or vivid multi-hue Voronoi energy waves with strong movement and rich color contrast.'
+    prompt: 'Vibrant, high-saturation, dynamic full-frame abstract motion like swirling neon plasma vortexes, fast-flowing iridescent liquid ribbons, or vivid psychedelic domain-warped aurora waves with strong movement and rich color contrast.'
   },
   {
     code: 'Glitch',
-    name: 'グリッチ（派手なRGBシフト・サイバーブロック・スキャンウェーブ）',
+    name: 'グリッチ（ダイナミックRGBシフト・ネオンデータストリーム）',
     weight: 10,
     layers: [3, 4],
-    prompt: 'Bold, flashy RGB chromatic split glitch, energetic neon data-stream blocks, high-impact horizontal slice displacements, and vibrant cyber scanline bursts (keep clear visual rhythm and non-seizure inducing).'
+    prompt: 'Bold, dynamic full-screen RGB chromatic split waves, fast scrolling neon cyber data-streams, and energetic horizontal slice displacements with strong contrast and clear motion.'
   },
   {
     code: 'Optical',
@@ -64,10 +64,10 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Pop',
-    name: 'ポップ＆キュート（派手ネオン・ハート・星・雪・パーティクル・鳥・蝶・猫）',
-    weight: 15,
+    name: 'ポップ（ネオン星・キラキラパーティクル・紙吹雪・雪・ハート）',
+    weight: 10,
     layers: [3, 4],
-    prompt: 'Flashy, vibrant Pop / Kawaii festival neon VJ visual using clean 2D GLSL SDFs with rich multi-color gradients, lively bouncing/expanding motion, and energetic sparkle trails. Pick ONE distinct motif from: bursting neon hearts, shooting/twinkling 5-point stars, dense colorful confetti/bokeh particles, sparkling crystal snowflakes, glowing flapping butterflies, soaring neon birds, or cute cyber neon cat face/ears.'
+    prompt: 'Flashy, vibrant Pop festival neon VJ visual using clean, mathematically exact 2D GLSL shapes (avoid broken complex animal SDFs). Pick ONE motif: twinkling 4-point/5-point neon stars bursting outward, dense colorful glowing bokeh/confetti particles drifting, sparkling radial snowflake crystals, or clean symmetric hearts using exact polar/cardioid SDF. Keep rich multi-color gradients and lively motion.'
   }
 ];
 
