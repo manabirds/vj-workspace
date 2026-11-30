@@ -36,38 +36,38 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Cyberpunk',
-    name: 'サイバーパンク（ネオン・HUD・ホログラム・レーザー）',
-    weight: 15,
+    name: 'サイバーパンク＆EDM（ステージレーザー・ホログラム・HUD・オーディオリアクティブ）',
+    weight: 25,
     layers: [3, 4],
-    prompt: 'Cyberpunk neon laser grid, futuristic HUD telemetry scanner, high-tech hologram rings, or digital matrix beam effects.'
+    prompt: 'High-energy EDM festival stage & Cyberpunk visual. Pick a rich, distinct composition from: sweeping volumetric concert laser fans + strobe-free beat beams, futuristic mecha/cyber HUD target lock + rotating radar rings, neon cyber-city perspective highway, audio-reactive equalizer spectrum arcs, or glowing cybernetic wing/hex-shield energy core.'
   },
   {
     code: 'Abstract',
-    name: 'アブストラクト（流体・フェロフルード・水面・星雲）',
+    name: 'アブストラクト（極彩色流体・サイケデリック渦・ネオンオーロラ）',
     weight: 15,
     layers: [2, 4],
-    prompt: 'Organic ferrofluid, bioluminescent liquid, Voronoi water caustics, luminous aurora waves, or drifting nebula dust.'
+    prompt: 'Vibrant, high-saturation, dynamic abstract motion! Swirling psychedelic plasma vortex, iridescent neon liquid metal, fast-flowing bioluminescent aurora ribbons, or vivid multi-hue Voronoi energy waves with strong movement and rich color contrast.'
   },
   {
     code: 'Glitch',
-    name: 'グリッチ（CRT・スキャンライン・デジタルノイズ）',
+    name: 'グリッチ（派手なRGBシフト・サイバーブロック・スキャンウェーブ）',
     weight: 10,
     layers: [3, 4],
-    prompt: 'Controlled digital glitch blocks, CRT scanline interference, chromatic aberration bars, or fragmented data streams (keep motion readable and non-seizure inducing).'
+    prompt: 'Bold, flashy RGB chromatic split glitch, energetic neon data-stream blocks, high-impact horizontal slice displacements, and vibrant cyber scanline bursts (keep clear visual rhythm and non-seizure inducing).'
   },
   {
     code: 'Optical',
-    name: 'オプティカル（モアレ干渉・リサージュ・キネティック）',
-    weight: 10,
+    name: 'オプティカル（一時停止中）',
+    weight: 0,
     layers: [2, 3, 4],
     prompt: 'Op-Art moire interference patterns, kinetic rotating stripes, pendulum waves, or hypnotic Lissajous curves.'
   },
   {
     code: 'Pop',
-    name: 'ポップ＆キュート（ハート・星・雪・パーティクル・鳥・蝶・猫）',
+    name: 'ポップ＆キュート（派手ネオン・ハート・星・雪・パーティクル・鳥・蝶・猫）',
     weight: 15,
     layers: [3, 4],
-    prompt: 'Playful, stylish Pop / Kawaii neon VJ visual using clean 2D GLSL SDFs. Pick ONE distinct motif from: floating glowing hearts, twinkling 5-point stars, drifting sparkle/bokeh particles, gentle falling snowflakes, flapping butterfly silhouettes, flying bird silhouettes, or cute neon cat face/ears silhouette. Keep dark negative space for clean Layer 3/4 compositing.'
+    prompt: 'Flashy, vibrant Pop / Kawaii festival neon VJ visual using clean 2D GLSL SDFs with rich multi-color gradients, lively bouncing/expanding motion, and energetic sparkle trails. Pick ONE distinct motif from: bursting neon hearts, shooting/twinkling 5-point stars, dense colorful confetti/bokeh particles, sparkling crystal snowflakes, glowing flapping butterflies, soaring neon birds, or cute cyber neon cat face/ears.'
   }
 ];
 
@@ -224,6 +224,7 @@ function selectShaderSpec() {
   let chosen = SHADER_CATEGORIES[0];
 
   for (const cat of SHADER_CATEGORIES) {
+    if (cat.weight <= 0) continue;
     roll -= cat.weight;
     if (roll <= 0) {
       chosen = cat;
