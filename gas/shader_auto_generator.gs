@@ -8,9 +8,10 @@ const CONFIG = {
   GITHUB_REPO: 'resolume-vj-shaders',
   GITHUB_BRANCH: 'main',
   TARGET_DIR: 'shaders/inbox',
+  THINKING_LEVEL: 'MINIMAL', // 'MINIMAL' (最速・最小トークン) / 'LOW' (少し丁寧)
   GEMINI_MODELS: [
     'gemini-3.5-flash',      // メイン（高速・低コスト・高品質）
-    'gemini-3.5-flash-lite'  // 混雑時フォールバック
+    'gemini-3.5-flash-lite'  // 混雑時フォールバック（さらに高速・超低コスト）
   ]
 };
 
@@ -98,19 +99,21 @@ function generateAndPushVJShader() {
   const readmePath = `${CONFIG.TARGET_DIR}/${baseName}.md`;
   const guideMarkdown = buildGuideMarkdown(baseName, spec, generated);
 
-  // 4. GitHub API で .fs（シェーダー本体）と .md（Resolumeパラメーター解説）をPush
+  // 4. GitHub API で .fs（シェーダー本体）と .md（Resolumeパラメーター解説）をPush（新規ファイルのため事前GET省略）
   pushFileToGitHub(
     githubToken,
     shaderPath,
     generated.shaderCode,
-    `feat(shader): add ${baseName}.fs [${generated.slug} / Layer ${spec.layer}]`
+    `feat(shader): add ${baseName}.fs [${generated.slug} / Layer ${spec.layer}]`,
+    true
   );
 
   pushFileToGitHub(
     githubToken,
     readmePath,
     guideMarkdown,
-    `docs(shader): add parameter guide for ${baseName}`
+    `docs(shader): add parameter guide for ${baseName}`,
+    true
   );
 
   console.log(`Successfully pushed: ${shaderPath}`);
@@ -217,7 +220,7 @@ Return JSON:
     generationConfig: {
       temperature: 0.85,
       maxOutputTokens: 4096,
-      thinkingConfig: { thinkingLevel: 'LOW' },
+      thinkingConfig: { thinkingLevel: CONFIG.THINKING_LEVEL },
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -256,10 +259,10 @@ Return JSON:
         console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
         // 429(レート制限)や503(混雑)は同モデルで粘らず即座に次モデルへフォールバック
         if (status === 429 || status === 503) {
-          Utilities.sleep(1000);
+          Utilities.sleep(300);
           break;
         }
-        Utilities.sleep(2000);
+        Utilities.sleep(500);
         continue;
       }
 
@@ -281,7 +284,7 @@ Return JSON:
       } catch (e) {
         lastError = new Error(`[${model}] JSON parse failed on attempt ${attempt}: ${e.message}`);
         console.warn(lastError.message);
-        Utilities.sleep(1500);
+        Utilities.sleep(500);
       }
     }
   }
@@ -292,7 +295,7 @@ Return JSON:
 /**
  * GitHub REST API でファイルを作成・更新（UTF-8 Base64変換対応）
  */
-function pushFileToGitHub(token, filePath, contentText, commitMessage) {
+function pushFileToGitHub(token, filePath, contentText, commitMessage, skipExistingCheck) {
   const url = `https://api.github.com/repos/${CONFIG.GITHUB_OWNER}/${CONFIG.GITHUB_REPO}/contents/${filePath}`;
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -301,13 +304,15 @@ function pushFileToGitHub(token, filePath, contentText, commitMessage) {
   };
 
   let sha = null;
-  const getRes = UrlFetchApp.fetch(url + `?ref=${CONFIG.GITHUB_BRANCH}`, {
-    method: 'get',
-    headers: headers,
-    muteHttpExceptions: true
-  });
-  if (getRes.getResponseCode() === 200) {
-    sha = JSON.parse(getRes.getContentText()).sha;
+  if (!skipExistingCheck) {
+    const getRes = UrlFetchApp.fetch(url + `?ref=${CONFIG.GITHUB_BRANCH}`, {
+      method: 'get',
+      headers: headers,
+      muteHttpExceptions: true
+    });
+    if (getRes.getResponseCode() === 200) {
+      sha = JSON.parse(getRes.getContentText()).sha;
+    }
   }
 
   const encodedContent = Utilities.base64Encode(Utilities.newBlob(contentText, 'text/plain', 'UTF-8').getBytes());
