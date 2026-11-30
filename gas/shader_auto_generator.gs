@@ -91,20 +91,31 @@ function generateAndPushVJShader() {
   // 1. 保留中のジョブがあれば結果を確認・回収
   const pendingRaw = props.getProperty(CONFIG.PENDING_JOB_KEY);
   if (pendingRaw) {
-    const pendingJob = JSON.parse(pendingRaw);
-    const res = fetchShaderJobResult(geminiApiKey, pendingJob);
-
-    if (res.state === 'pending') {
-      console.log(`Job still running (${pendingJob.id}, status=${res.status}). Will collect on next run.`);
-      return;
+    let pendingJob = null;
+    try {
+      pendingJob = JSON.parse(pendingRaw);
+    } catch (e) {
+      pendingJob = null;
     }
 
-    if (res.state === 'completed') {
-      pushShaderToGitHub(githubToken, pendingJob.spec, res.generated);
+    if (!pendingJob || !pendingJob.id) {
+      console.warn(`Invalid PENDING_INTERACTION_JOB value ("${pendingRaw}"). Clearing and continuing.`);
+      props.deleteProperty(CONFIG.PENDING_JOB_KEY);
     } else {
-      console.warn(`Previous job did not complete (${pendingJob.id}, state=${res.state}, detail=${res.detail}). Resetting queue.`);
+      const res = fetchShaderJobResult(geminiApiKey, pendingJob);
+
+      if (res.state === 'pending') {
+        console.log(`Job still running (${pendingJob.id}, status=${res.status}). Will collect on next run.`);
+        return;
+      }
+
+      if (res.state === 'completed') {
+        pushShaderToGitHub(githubToken, pendingJob.spec, res.generated);
+      } else {
+        console.warn(`Previous job did not complete (${pendingJob.id}, state=${res.state}, detail=${res.detail}). Resetting queue.`);
+      }
+      props.deleteProperty(CONFIG.PENDING_JOB_KEY);
     }
-    props.deleteProperty(CONFIG.PENDING_JOB_KEY);
   }
 
   // 2. 次のジョブをバックグラウンド投入して即終了
