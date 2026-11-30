@@ -95,6 +95,57 @@ function generateAndPushVJShader() {
 }
 
 /**
+ * Flash Lite (500回/日枠) を使って全ジャンル横断で10本まとめてテスト生成する関数
+ * GASエディタから手動で1回実行してください
+ */
+function generateLiteBatch10() {
+  const props = PropertiesService.getScriptProperties();
+  const geminiApiKey = props.getProperty('GEMINI_API_KEY');
+  const githubToken = props.getProperty('GITHUB_TOKEN');
+
+  if (!geminiApiKey || !githubToken) {
+    throw new Error('スクリプトプロパティに GEMINI_API_KEY と GITHUB_TOKEN を設定してください。');
+  }
+
+  // 全7ジャンル＋人気ジャンルで10本バランスよく生成
+  const sampleOrder = [0, 1, 2, 3, 4, 5, 6, 6, 0, 2];
+  let ok = 0;
+
+  for (let idx = 0; idx < sampleOrder.length; idx++) {
+    const cat = SHADER_CATEGORIES[sampleOrder[idx] % SHADER_CATEGORIES.length];
+    const layer = cat.layers[Math.floor(Math.random() * cat.layers.length)];
+    const layerRole = (layer === 2)
+      ? 'Layer 2 (Background / Texture): Full-frame atmospheric or organic background visual (alpha = 1.0) that sits cleanly behind logos and foreground geometry without overwhelming the center.'
+      : (layer === 3)
+        ? 'Layer 3 (Overlay / LED / Lighting effect): Keep a pure black (RGB 0,0,0) background with sharp high-contrast light elements and center framing so it blends cleanly via Add/Screen over Layer 4 visuals and Layer 2 logos.'
+        : 'Layer 4 (Main Visual Loop): Full-frame immersive main visual loop with rich depth, strong composition, and luminous aesthetics.';
+
+    const spec = {
+      categoryCode: cat.code,
+      categoryName: cat.name,
+      stylePrompt: cat.prompt,
+      layer: layer,
+      layerRole: layerRole
+    };
+
+    try {
+      const generated = callGeminiForShader(geminiApiKey, spec, 'gemini-3.5-flash-lite');
+      pushShaderToGitHub(githubToken, spec, generated);
+      ok++;
+      console.log(`[Batch ${idx + 1}/10] OK: ${cat.code} (${generated.slug})`);
+    } catch (e) {
+      console.warn(`[Batch ${idx + 1}/10] FAILED (${cat.code}): ${e.message}`);
+    }
+
+    if (idx < sampleOrder.length - 1) {
+      Utilities.sleep(1500);
+    }
+  }
+
+  console.log(`generateLiteBatch10 complete: ${ok}/10 succeeded.`);
+}
+
+/**
  * 生成済みシェーダーと .md ガイドを GitHub へ Push
  */
 function pushShaderToGitHub(githubToken, spec, generated) {
@@ -203,7 +254,7 @@ function selectShaderSpec() {
 /**
  * Gemini API 呼び出し（generateContent / Structured Output）
  */
-function callGeminiForShader(apiKey, spec) {
+function callGeminiForShader(apiKey, spec, forcedModel) {
   const prompt = `Expert Resolume Arena 7 (ISF 2.0 / GLSL / FFGL) VJ shader programmer.
 Create 1 original ISF 2.0 fragment shader (.fs).
 - Style: ${spec.stylePrompt}
@@ -249,11 +300,12 @@ Return JSON:
   };
 
   let lastError = null;
+  const models = forcedModel ? [forcedModel] : CONFIG.GEMINI_MODELS;
 
-  for (let i = 0; i < CONFIG.GEMINI_MODELS.length; i++) {
-    const model = CONFIG.GEMINI_MODELS[i];
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const maxAttempts = (i === 0) ? 1 : 2;
+    const maxAttempts = (i === 0 && models.length > 1) ? 1 : 2;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const response = UrlFetchApp.fetch(url, options);
