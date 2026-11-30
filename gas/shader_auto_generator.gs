@@ -10,7 +10,7 @@ const CONFIG = {
   TARGET_DIR: 'shaders/inbox',
   PENDING_JOB_KEY: 'PENDING_INTERACTION_JOB',
   SERVICE_TIER: 'flex',      // 'flex' (50%半額) / 'standard'
-  THINKING_LEVEL: 'medium',  // 非同期のため品質重視で 'medium' / 'high' が使える
+  THINKING_LEVEL: 'low',     // 'low' で思考トークン消費を抑えつつ高品質を維持
   GEMINI_MODELS: [
     'gemini-4-hydrogen',     // 最優先（高品質・background & flex対応）
     'gemini-3.8-flash'       // フォールバック（高速・background & flex対応）
@@ -298,7 +298,7 @@ Return JSON:
         service_tier: tier,
         generation_config: {
           temperature: 0.85,
-          max_output_tokens: 4096,
+          max_output_tokens: 16384,
           thinking_level: CONFIG.THINKING_LEVEL
         },
         response_format: {
@@ -399,7 +399,7 @@ function fetchShaderJobResult(apiKey, job) {
   }
 
   if (!outputText) {
-    return { state: 'failed', status: status, detail: 'Empty outputs in completed interaction' };
+    return { state: 'failed', status: status, detail: `Empty outputs: ${body.slice(0, 600)}` };
   }
 
   try {
