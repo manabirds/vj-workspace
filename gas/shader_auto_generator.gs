@@ -8,10 +8,12 @@ const CONFIG = {
   GITHUB_REPO: 'resolume-vj-shaders',
   GITHUB_BRANCH: 'main',
   TARGET_DIR: 'shaders/inbox',
-  THINKING_LEVEL: 'MINIMAL', // 'MINIMAL' (最速・最小トークン) / 'LOW' (少し丁寧)
+  PENDING_JOB_KEY: 'PENDING_INTERACTION_JOB',
+  SERVICE_TIER: 'flex',      // 'flex' (50%半額) / 'standard'
+  THINKING_LEVEL: 'medium',  // 非同期のため品質重視で 'medium' / 'high' が使える
   GEMINI_MODELS: [
-    'gemini-3.5-flash',      // メイン（高速・低コスト・高品質）
-    'gemini-3.5-flash-lite'  // 混雑時フォールバック（さらに高速・超低コスト）
+    'gemini-4-hydrogen',     // 最優先（高品質・background & flex対応）
+    'gemini-3.8-flash'       // フォールバック（高速・background & flex対応）
   ]
 };
 
@@ -73,6 +75,9 @@ const SHADER_CATEGORIES = [
 
 /**
  * メイン実行関数（トリガーに登録する関数）
+ * 非同期2フェーズ方式:
+ *   1. 前回投入したジョブが完了していれば回収して GitHub へ Push
+ *   2. 次の生成ジョブを background=true & service_tier=flex で投入して即終了（1〜3秒）
  */
 function generateAndPushVJShader() {
   const props = PropertiesService.getScriptProperties();
@@ -83,14 +88,67 @@ function generateAndPushVJShader() {
     throw new Error('スクリプトプロパティに GEMINI_API_KEY と GITHUB_TOKEN を設定してください。');
   }
 
-  // 1. ジャンルとターゲットレイヤーを抽選
+  // 1. 保留中のジョブがあれば結果を確認・回収
+  const pendingRaw = props.getProperty(CONFIG.PENDING_JOB_KEY);
+  if (pendingRaw) {
+    const pendingJob = JSON.parse(pendingRaw);
+    const res = fetchShaderJobResult(geminiApiKey, pendingJob);
+
+    if (res.state === 'pending') {
+      console.log(`Job still running (${pendingJob.id}, status=${res.status}). Will collect on next run.`);
+      return;
+    }
+
+    if (res.state === 'completed') {
+      pushShaderToGitHub(githubToken, pendingJob.spec, res.generated);
+    } else {
+      console.warn(`Previous job did not complete (${pendingJob.id}, state=${res.state}, detail=${res.detail}). Resetting queue.`);
+    }
+    props.deleteProperty(CONFIG.PENDING_JOB_KEY);
+  }
+
+  // 2. 次のジョブをバックグラウンド投入して即終了
   const spec = selectShaderSpec();
   console.log(`Selected Spec: ${JSON.stringify(spec)}`);
 
-  // 2. Gemini API で ISF/GLSL シェーダーと運用ガイドを生成
-  const generated = callGeminiForShader(geminiApiKey, spec);
+  const newJob = submitShaderJob(geminiApiKey, spec);
+  props.setProperty(CONFIG.PENDING_JOB_KEY, JSON.stringify(newJob));
+  console.log(`Submitted background job: ${newJob.id} (model=${newJob.model}, tier=${newJob.tier})`);
+}
 
-  // 3. ファイル名生成 (例: Geometric_001_20261128_0800.fs)
+/**
+ * 保留中のジョブの結果だけを回収して GitHub へ Push する（手動回収用）
+ */
+function collectPendingShader() {
+  const props = PropertiesService.getScriptProperties();
+  const geminiApiKey = props.getProperty('GEMINI_API_KEY');
+  const githubToken = props.getProperty('GITHUB_TOKEN');
+  const pendingRaw = props.getProperty(CONFIG.PENDING_JOB_KEY);
+
+  if (!pendingRaw) {
+    console.log('No pending job.');
+    return;
+  }
+
+  const pendingJob = JSON.parse(pendingRaw);
+  const res = fetchShaderJobResult(geminiApiKey, pendingJob);
+  if (res.state === 'pending') {
+    console.log(`Still running: ${pendingJob.id} (status=${res.status})`);
+    return;
+  }
+
+  if (res.state === 'completed') {
+    pushShaderToGitHub(githubToken, pendingJob.spec, res.generated);
+  } else {
+    console.warn(`Job failed: ${pendingJob.id} (${res.detail})`);
+  }
+  props.deleteProperty(CONFIG.PENDING_JOB_KEY);
+}
+
+/**
+ * 生成済みシェーダーと .md ガイドを GitHub へ Push
+ */
+function pushShaderToGitHub(githubToken, spec, generated) {
   const timestamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd_HHmm');
   const seqNo = getNextCategoryNumber(githubToken, spec.categoryCode);
   const baseName = `${spec.categoryCode}_${seqNo}_${timestamp}`;
@@ -99,7 +157,6 @@ function generateAndPushVJShader() {
   const readmePath = `${CONFIG.TARGET_DIR}/${baseName}.md`;
   const guideMarkdown = buildGuideMarkdown(baseName, spec, generated);
 
-  // 4. GitHub API で .fs（シェーダー本体）と .md（Resolumeパラメーター解説）をPush（新規ファイルのため事前GET省略）
   pushFileToGitHub(
     githubToken,
     shaderPath,
@@ -194,9 +251,9 @@ function selectShaderSpec() {
 }
 
 /**
- * Gemini API 呼び出し（Structured Output でコードと解説を分離取得）
+ * Interactions API で非同期バックグラウンドジョブを投入（待ち時間ほぼゼロ）
  */
-function callGeminiForShader(apiKey, spec) {
+function submitShaderJob(apiKey, spec) {
   const prompt = `Expert Resolume Arena 7 (ISF 2.0 / GLSL / FFGL) VJ shader programmer.
 Create 1 original ISF 2.0 fragment shader (.fs).
 - Style: ${spec.stylePrompt}
@@ -208,88 +265,141 @@ Rules:
 4. Anti-whiteout: dark/black background (RGB < 0.05) with negative space, modest glowIntensity (DEFAULT 0.4~0.8, MAX <= 1.5), soft highlight compression.
 5. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
 6. Layer 3 alpha = luma; Layer 2 alpha = 1.0.
-7. Keep shaderCode concise (60-120 lines).
+7. Keep shaderCode concise (60-130 lines).
 
 Return JSON:
 - "slug": Short PascalCase English title (max 24 chars).
 - "summary": 1 concise Japanese sentence describing the visual.
 - "shaderCode": Raw ISF .fs code (no markdown fences).`;
 
-  const payload = {
-    contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: {
-      temperature: 0.85,
-      maxOutputTokens: 4096,
-      thinkingConfig: { thinkingLevel: CONFIG.THINKING_LEVEL },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: 'OBJECT',
-        properties: {
-          slug: { type: 'STRING' },
-          summary: { type: 'STRING' },
-          shaderCode: { type: 'STRING' }
-        },
-        required: ['slug', 'summary', 'shaderCode']
-      }
-    }
-  };
-
-  const options = {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  };
-
+  const url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
   let lastError = null;
 
   for (let i = 0; i < CONFIG.GEMINI_MODELS.length; i++) {
     const model = CONFIG.GEMINI_MODELS[i];
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    // 上位モデル(先頭)は1回のみ試行し、失敗時は即フォールバックする
-    const maxAttempts = (i === 0) ? 1 : 2;
+    const tiers = (CONFIG.SERVICE_TIER === 'flex') ? ['flex', 'standard'] : ['standard'];
 
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const response = UrlFetchApp.fetch(url, options);
-      const status = response.getResponseCode();
-      const body = response.getContentText();
-
-      if (status !== 200) {
-        lastError = new Error(`[${model}] Gemini API Error (${status}): ${body}`);
-        console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
-        // 429(レート制限)や503(混雑)は同モデルで粘らず即座に次モデルへフォールバック
-        if (status === 429 || status === 503) {
-          Utilities.sleep(300);
-          break;
+    for (const tier of tiers) {
+      const payload = {
+        model: model,
+        input: prompt,
+        background: true,
+        service_tier: tier,
+        generation_config: {
+          temperature: 0.85,
+          max_output_tokens: 4096,
+          thinking_level: CONFIG.THINKING_LEVEL
+        },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              slug: { type: 'string' },
+              summary: { type: 'string' },
+              shaderCode: { type: 'string' }
+            },
+            required: ['slug', 'summary', 'shaderCode']
+          }
         }
-        Utilities.sleep(500);
-        continue;
-      }
+      };
 
-      try {
+      const res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        headers: {
+          'x-goog-api-key': apiKey,
+          'Api-Revision': '2026-05-20'
+        },
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+
+      const status = res.getResponseCode();
+      const body = res.getContentText();
+
+      if (status === 200 || status === 201) {
         const json = JSON.parse(body);
-        const candidate = json.candidates && json.candidates[0];
-        if (!candidate || !candidate.content || !candidate.content.parts || !candidate.content.parts[0]) {
-          throw new Error(`Empty candidate (finishReason: ${candidate ? candidate.finishReason : 'unknown'})`);
+        if (!json.id) {
+          throw new Error(`Missing interaction id in response: ${body}`);
         }
-        if (candidate.finishReason === 'MAX_TOKENS') {
-          throw new Error('Response truncated due to MAX_TOKENS');
-        }
-        const text = candidate.content.parts[0].text;
-        const parsed = JSON.parse(text);
-        if (model !== CONFIG.GEMINI_MODELS[0]) {
-          console.log(`Succeeded with fallback model: ${model}`);
-        }
-        return parsed;
-      } catch (e) {
-        lastError = new Error(`[${model}] JSON parse failed on attempt ${attempt}: ${e.message}`);
-        console.warn(lastError.message);
-        Utilities.sleep(500);
+        return {
+          id: json.id,
+          model: model,
+          tier: tier,
+          spec: spec,
+          submittedAt: new Date().toISOString()
+        };
       }
+
+      lastError = new Error(`[${model}/${tier}] Interactions API Error (${status}): ${body}`);
+      console.warn(lastError.message);
+      if (status !== 429 && status !== 503) {
+        break;
+      }
+      Utilities.sleep(300);
     }
   }
 
   throw lastError;
+}
+
+/**
+ * Interactions API でバックグラウンドジョブの結果を非ブロッキング取得
+ */
+function fetchShaderJobResult(apiKey, job) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/interactions/${job.id}`;
+  const res = UrlFetchApp.fetch(url, {
+    method: 'get',
+    headers: {
+      'x-goog-api-key': apiKey,
+      'Api-Revision': '2026-05-20'
+    },
+    muteHttpExceptions: true
+  });
+
+  const code = res.getResponseCode();
+  const body = res.getContentText();
+
+  if (code !== 200) {
+    return { state: 'failed', status: String(code), detail: body };
+  }
+
+  const json = JSON.parse(body);
+  const status = json.status || 'unknown';
+
+  if (status === 'in_progress' || status === 'queued') {
+    return { state: 'pending', status: status };
+  }
+
+  if (status !== 'completed') {
+    return { state: 'failed', status: status, detail: JSON.stringify(json.error || json) };
+  }
+
+  let outputText = json.output_text || '';
+  if (!outputText && Array.isArray(json.outputs)) {
+    for (let i = json.outputs.length - 1; i >= 0; i--) {
+      if (json.outputs[i] && json.outputs[i].text) {
+        outputText = json.outputs[i].text;
+        break;
+      }
+    }
+  }
+
+  if (!outputText) {
+    return { state: 'failed', status: status, detail: 'Empty outputs in completed interaction' };
+  }
+
+  try {
+    const parsed = JSON.parse(outputText);
+    if (!parsed.shaderCode || !parsed.slug) {
+      return { state: 'failed', status: status, detail: 'Missing shaderCode or slug in JSON output' };
+    }
+    return { state: 'completed', generated: parsed };
+  } catch (e) {
+    return { state: 'failed', status: status, detail: `JSON parse failed: ${e.message}` };
+  }
 }
 
 /**
