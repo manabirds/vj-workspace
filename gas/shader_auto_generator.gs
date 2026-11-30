@@ -8,12 +8,10 @@ const CONFIG = {
   GITHUB_REPO: 'resolume-vj-shaders',
   GITHUB_BRANCH: 'main',
   TARGET_DIR: 'shaders/inbox',
-  PENDING_JOB_KEY: 'PENDING_INTERACTION_JOB',
-  SERVICE_TIER: 'standard',  // 'standard' (安定) / 'flex' (50%半額だが混雑・制限時はUNAVAILABLEになりやすい)
-  THINKING_LEVEL: 'low',     // 'low' で思考トークン消費を抑えつつ高品質を維持
+  THINKING_LEVEL: 'LOW',     // 'LOW' (高品質・高速・低トークン) / 'MINIMAL' (最速)
   GEMINI_MODELS: [
-    'gemini-3.8-flash',      // 最優先（高品質・混雑に強い・background & flex対応）
-    'gemini-3.5-flash-lite'  // フォールバック（超高速・flex対応）
+    'gemini-3.5-flash',      // メイン（安定・高品質・高速）
+    'gemini-3.5-flash-lite'  // フォールバック（混雑時用）
   ]
 };
 
@@ -75,9 +73,6 @@ const SHADER_CATEGORIES = [
 
 /**
  * メイン実行関数（トリガーに登録する関数）
- * 非同期2フェーズ方式:
- *   1. 前回投入したジョブが完了していれば回収して GitHub へ Push
- *   2. 次の生成ジョブを background=true & service_tier=flex で投入して即終了（1〜3秒）
  */
 function generateAndPushVJShader() {
   const props = PropertiesService.getScriptProperties();
@@ -88,72 +83,15 @@ function generateAndPushVJShader() {
     throw new Error('スクリプトプロパティに GEMINI_API_KEY と GITHUB_TOKEN を設定してください。');
   }
 
-  // 1. 保留中のジョブがあれば結果を確認・回収
-  const pendingRaw = props.getProperty(CONFIG.PENDING_JOB_KEY);
-  if (pendingRaw) {
-    let pendingJob = null;
-    try {
-      pendingJob = JSON.parse(pendingRaw);
-    } catch (e) {
-      pendingJob = null;
-    }
-
-    if (!pendingJob || !pendingJob.id) {
-      console.warn(`Invalid PENDING_INTERACTION_JOB value ("${pendingRaw}"). Clearing and continuing.`);
-      props.deleteProperty(CONFIG.PENDING_JOB_KEY);
-    } else {
-      const res = fetchShaderJobResult(geminiApiKey, pendingJob);
-
-      if (res.state === 'pending') {
-        console.log(`Job still running (${pendingJob.id}, status=${res.status}). Will collect on next run.`);
-        return;
-      }
-
-      if (res.state === 'completed') {
-        pushShaderToGitHub(githubToken, pendingJob.spec, res.generated);
-      } else {
-        console.warn(`Previous job did not complete (${pendingJob.id}, state=${res.state}, detail=${res.detail}). Resetting queue.`);
-      }
-      props.deleteProperty(CONFIG.PENDING_JOB_KEY);
-    }
-  }
-
-  // 2. 次のジョブをバックグラウンド投入して即終了
+  // 1. ジャンルとターゲットレイヤーを抽選
   const spec = selectShaderSpec();
   console.log(`Selected Spec: ${JSON.stringify(spec)}`);
 
-  const newJob = submitShaderJob(geminiApiKey, spec);
-  props.setProperty(CONFIG.PENDING_JOB_KEY, JSON.stringify(newJob));
-  console.log(`Submitted background job: ${newJob.id} (model=${newJob.model}, tier=${newJob.tier})`);
-}
+  // 2. Gemini API で ISF/GLSL シェーダーを生成（高品質・低トークン設定）
+  const generated = callGeminiForShader(geminiApiKey, spec);
 
-/**
- * 保留中のジョブの結果だけを回収して GitHub へ Push する（手動回収用）
- */
-function collectPendingShader() {
-  const props = PropertiesService.getScriptProperties();
-  const geminiApiKey = props.getProperty('GEMINI_API_KEY');
-  const githubToken = props.getProperty('GITHUB_TOKEN');
-  const pendingRaw = props.getProperty(CONFIG.PENDING_JOB_KEY);
-
-  if (!pendingRaw) {
-    console.log('No pending job.');
-    return;
-  }
-
-  const pendingJob = JSON.parse(pendingRaw);
-  const res = fetchShaderJobResult(geminiApiKey, pendingJob);
-  if (res.state === 'pending') {
-    console.log(`Still running: ${pendingJob.id} (status=${res.status})`);
-    return;
-  }
-
-  if (res.state === 'completed') {
-    pushShaderToGitHub(githubToken, pendingJob.spec, res.generated);
-  } else {
-    console.warn(`Job failed: ${pendingJob.id} (${res.detail})`);
-  }
-  props.deleteProperty(CONFIG.PENDING_JOB_KEY);
+  // 3. GitHub へ .fs と .md を Push
+  pushShaderToGitHub(githubToken, spec, generated);
 }
 
 /**
@@ -262,9 +200,9 @@ function selectShaderSpec() {
 }
 
 /**
- * Interactions API で非同期バックグラウンドジョブを投入（待ち時間ほぼゼロ）
+ * Gemini API 呼び出し（generateContent / Structured Output）
  */
-function submitShaderJob(apiKey, spec) {
+function callGeminiForShader(apiKey, spec) {
   const prompt = `Expert Resolume Arena 7 (ISF 2.0 / GLSL / FFGL) VJ shader programmer.
 Create 1 original ISF 2.0 fragment shader (.fs).
 - Style: ${spec.stylePrompt}
@@ -283,136 +221,79 @@ Return JSON:
 - "summary": 1 concise Japanese sentence describing the visual.
 - "shaderCode": Raw ISF .fs code (no markdown fences).`;
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.85,
+      maxOutputTokens: 8192,
+      thinkingConfig: { thinkingLevel: CONFIG.THINKING_LEVEL },
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          slug: { type: 'STRING' },
+          summary: { type: 'STRING' },
+          shaderCode: { type: 'STRING' }
+        },
+        required: ['slug', 'summary', 'shaderCode']
+      }
+    }
+  };
+
+  const options = {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+
   let lastError = null;
 
   for (let i = 0; i < CONFIG.GEMINI_MODELS.length; i++) {
     const model = CONFIG.GEMINI_MODELS[i];
-    const tiers = (CONFIG.SERVICE_TIER === 'flex') ? ['flex', 'standard'] : ['standard'];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const maxAttempts = (i === 0) ? 1 : 2;
 
-    for (const tier of tiers) {
-      const payload = {
-        model: model,
-        input: prompt,
-        background: true,
-        generation_config: {
-          temperature: 0.85,
-          max_output_tokens: 16384,
-          thinking_level: CONFIG.THINKING_LEVEL
-        },
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: {
-            type: 'object',
-            properties: {
-              slug: { type: 'string' },
-              summary: { type: 'string' },
-              shaderCode: { type: 'string' }
-            },
-            required: ['slug', 'summary', 'shaderCode']
-          }
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const response = UrlFetchApp.fetch(url, options);
+      const status = response.getResponseCode();
+      const body = response.getContentText();
+
+      if (status !== 200) {
+        lastError = new Error(`[${model}] Gemini API Error (${status}): ${body}`);
+        console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
+        if (status === 429 || status === 503) {
+          Utilities.sleep(300);
+          break;
         }
-      };
-      if (tier !== 'standard') {
-        payload.service_tier = tier;
+        Utilities.sleep(500);
+        continue;
       }
 
-      const res = UrlFetchApp.fetch(url, {
-        method: 'post',
-        contentType: 'application/json',
-        headers: {
-          'x-goog-api-key': apiKey,
-          'Api-Revision': '2026-05-20'
-        },
-        payload: JSON.stringify(payload),
-        muteHttpExceptions: true
-      });
-
-      const status = res.getResponseCode();
-      const body = res.getContentText();
-
-      if (status === 200 || status === 201) {
+      try {
         const json = JSON.parse(body);
-        if (!json.id) {
-          throw new Error(`Missing interaction id in response: ${body}`);
+        const candidate = json.candidates && json.candidates[0];
+        if (!candidate || !candidate.content || !candidate.content.parts || !candidate.content.parts[0]) {
+          throw new Error(`Empty candidate (finishReason: ${candidate ? candidate.finishReason : 'unknown'})`);
         }
-        return {
-          id: json.id,
-          model: model,
-          tier: tier,
-          spec: spec,
-          submittedAt: new Date().toISOString()
-        };
+        if (candidate.finishReason === 'MAX_TOKENS') {
+          throw new Error('Response truncated due to MAX_TOKENS');
+        }
+        const text = candidate.content.parts[0].text;
+        const parsed = JSON.parse(text);
+        if (model !== CONFIG.GEMINI_MODELS[0]) {
+          console.log(`Succeeded with fallback model: ${model}`);
+        }
+        return parsed;
+      } catch (e) {
+        lastError = new Error(`[${model}] JSON parse failed on attempt ${attempt}: ${e.message}`);
+        console.warn(lastError.message);
+        Utilities.sleep(500);
       }
-
-      lastError = new Error(`[${model}/${tier}] Interactions API Error (${status}): ${body}`);
-      console.warn(lastError.message);
-      if (status !== 429 && status !== 503) {
-        break;
-      }
-      Utilities.sleep(300);
     }
   }
 
   throw lastError;
-}
-
-/**
- * Interactions API でバックグラウンドジョブの結果を非ブロッキング取得
- */
-function fetchShaderJobResult(apiKey, job) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/interactions/${job.id}`;
-  const res = UrlFetchApp.fetch(url, {
-    method: 'get',
-    headers: {
-      'x-goog-api-key': apiKey,
-      'Api-Revision': '2026-05-20'
-    },
-    muteHttpExceptions: true
-  });
-
-  const code = res.getResponseCode();
-  const body = res.getContentText();
-
-  if (code !== 200) {
-    return { state: 'failed', status: String(code), detail: body };
-  }
-
-  const json = JSON.parse(body);
-  const status = json.status || 'unknown';
-
-  if (status === 'in_progress' || status === 'queued') {
-    return { state: 'pending', status: status };
-  }
-
-  if (status !== 'completed') {
-    return { state: 'failed', status: status, detail: JSON.stringify(json.error || json) };
-  }
-
-  let outputText = json.output_text || '';
-  if (!outputText && Array.isArray(json.outputs)) {
-    for (let i = json.outputs.length - 1; i >= 0; i--) {
-      if (json.outputs[i] && json.outputs[i].text) {
-        outputText = json.outputs[i].text;
-        break;
-      }
-    }
-  }
-
-  if (!outputText) {
-    return { state: 'failed', status: status, detail: `Empty outputs: ${body.slice(0, 600)}` };
-  }
-
-  try {
-    const parsed = JSON.parse(outputText);
-    if (!parsed.shaderCode || !parsed.slug) {
-      return { state: 'failed', status: status, detail: 'Missing shaderCode or slug in JSON output' };
-    }
-    return { state: 'completed', generated: parsed };
-  } catch (e) {
-    return { state: 'failed', status: status, detail: `JSON parse failed: ${e.message}` };
-  }
 }
 
 /**
