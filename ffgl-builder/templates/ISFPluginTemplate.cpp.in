@@ -11,9 +11,11 @@ __PARAM_REGISTRATIONS__
 
 	void Update() override
 	{
-		auto revParam = GetParam( "reverse" );
-		bool isRev    = revParam ? ( revParam->GetValue() > 0.5f ) : false;
-		signedTime += isRev ? -deltaTime : deltaTime;
+		auto revParam   = GetParam( "reverse" );
+		auto scaleParam = GetParam( "timeScale" );
+		bool isRev      = revParam ? ( revParam->GetValue() > 0.5f ) : false;
+		float scale     = scaleParam ? scaleParam->GetValue() : 1.0f;
+		signedTime += ( isRev ? -deltaTime : deltaTime ) * scale;
 		shader.Set( "time", signedTime );
 	}
 

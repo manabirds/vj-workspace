@@ -239,10 +239,13 @@ foreach ($fs in $fsFiles) {
         }
     }
 
-    # Inject standard VJ controls (reverse playback, anti-whiteout blackCut & outputGain)
+    # Inject standard VJ controls (reverse playback, timeScale multiplier, anti-whiteout blackCut & outputGain)
     $existingLower = $inputNames | ForEach-Object { $_.ToLowerInvariant() }
     if ($existingLower -notcontains "reverse") {
         $paramRegs += "`t`tAddParam( ffglqs::ParamBool::Create( `"reverse`", false ) );`r`n"
+    }
+    if ($existingLower -notcontains "timescale") {
+        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"timeScale`", 1.0f, { 0.0f, 3.0f } ) );`r`n"
     }
     if ($existingLower -notcontains "blackcut") {
         $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"blackCut`", 0.10f, { 0.0f, 0.6f } ) );`r`n"
