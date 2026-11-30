@@ -209,9 +209,9 @@ function buildGuideMarkdown(baseName, spec, generated) {
   }
 
   lines.push('| `reverse` | `false` | - | - |');
-  lines.push('| `timeScale` | `1.0` | `0.0` | `3.0` |');
-  lines.push('| `blackCut` | `0.10` | `0.0` | `0.6` |');
-  lines.push('| `outputGain` | `0.85` | `0.1` | `2.0` |');
+  lines.push('| `timeline` | `0.0` | `0.0` | `3600.0` |');
+  lines.push('| `blackCut` | `0.02` | `0.0` | `0.6` |');
+  lines.push('| `outputGain` | `1.0` | `0.1` | `3.0` |');
   return lines.join('\n');
 }
 
@@ -261,10 +261,10 @@ Create 1 original ISF 2.0 fragment shader (.fs).
 - Layer: ${spec.layerRole}
 Rules:
 1. Start with strict ISF 2.0 JSON: /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ (double-quoted uppercase keys only, never "parameters").
-2. 6-8 float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift"; do NOT define "reverse", "timeScale", "blackCut", or "outputGain").
+2. 6-8 float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift"; do NOT define "reverse", "timeline", "blackCut", or "outputGain").
 3. No harsh strobes/flashing; if any "strobe"/"flash"/"blink" param exists, DEFAULT must be 0.0.
-4. Anti-whiteout: dark/black background (RGB < 0.05) with negative space, modest glowIntensity (DEFAULT 0.4~0.8, MAX <= 1.5), soft highlight compression.
-5. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
+4. Anti-whiteout & visibility: dark/black background (RGB < 0.05) with negative space, bright visible foreground shapes (peak RGB 0.6~1.0) even at TIME=0 for thumbnails, modest glowIntensity (DEFAULT 0.6~0.9, MAX <= 1.5), soft highlight compression.
+5. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Do NOT re-declare uniform RENDERSIZE or TIME. Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
 6. Layer 3 alpha = luma; Layer 2 alpha = 1.0.
 7. Keep shaderCode concise (60-130 lines).
 

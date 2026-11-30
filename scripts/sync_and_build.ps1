@@ -233,29 +233,33 @@ foreach ($fs in $fsFiles) {
                 $max = if ($null -ne $rawMax) { [double]$rawMax } else { 10.0 }
                 $paramRegs += "`t`tAddParam( ffglqs::ParamRange::CreateInteger( `"$pName`", $def, { $(Format-FloatLiteral $min), $(Format-FloatLiteral $max) } ) );`r`n"
                 $inputNames.Add($pName)
+            } elseif ($pType -eq "color") {
+                $paramRegs += "`t`tAddHueColorParam( `"$pName`" );`r`n"
+                $inputNames.Add($pName)
             } else {
                 Write-Log "NOTE: Unsupported ISF INPUT type '$pType' for '$pName' in $($fs.Name)"
             }
         }
     }
 
-    # Inject standard VJ controls (reverse playback, timeScale multiplier, anti-whiteout blackCut & outputGain)
+    # Inject standard VJ controls (reverse playback, 0-3600 timeline, anti-whiteout blackCut & outputGain)
     $existingLower = $inputNames | ForEach-Object { $_.ToLowerInvariant() }
     if ($existingLower -notcontains "reverse") {
         $paramRegs += "`t`tAddParam( ffglqs::ParamBool::Create( `"reverse`", false ) );`r`n"
     }
-    if ($existingLower -notcontains "timescale") {
-        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"timeScale`", 1.0f, { 0.0f, 3.0f } ) );`r`n"
+    if ($existingLower -notcontains "timeline") {
+        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"timeline`", 0.0f, { 0.0f, 3600.0f } ) );`r`n"
     }
     if ($existingLower -notcontains "blackcut") {
-        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"blackCut`", 0.10f, { 0.0f, 0.6f } ) );`r`n"
+        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"blackCut`", 0.02f, { 0.0f, 0.6f } ) );`r`n"
     }
     if ($existingLower -notcontains "outputgain") {
-        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"outputGain`", 0.85f, { 0.1f, 2.0f } ) );`r`n"
+        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"outputGain`", 1.0f, { 0.1f, 3.0f } ) );`r`n"
     }
 
-    # Remove duplicate uniform declarations if present in GLSL body
-    foreach ($uName in $inputNames) {
+    # Remove duplicate uniform declarations (user INPUTS + built-in ISF uniforms)
+    $builtInUniforms = @("RENDERSIZE", "TIME", "TIMEDELTA", "FRAMEINDEX", "PASSINDEX", "DATE")
+    foreach ($uName in ($inputNames + $builtInUniforms)) {
         $glslBody = [regex]::Replace($glslBody, "(?m)^\s*uniform\s+\w+\s+$([regex]::Escape($uName))\s*;.*$", "")
     }
     $glslBody = [regex]::Replace($glslBody, '(?m)^\s*#version\s+.*$', '')
