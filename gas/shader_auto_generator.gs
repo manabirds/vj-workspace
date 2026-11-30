@@ -12,8 +12,8 @@ const CONFIG = {
   SERVICE_TIER: 'flex',      // 'flex' (50%半額) / 'standard'
   THINKING_LEVEL: 'low',     // 'low' で思考トークン消費を抑えつつ高品質を維持
   GEMINI_MODELS: [
-    'gemini-4-hydrogen',     // 最優先（高品質・background & flex対応）
-    'gemini-3.8-flash'       // フォールバック（高速・background & flex対応）
+    'gemini-3.8-flash',      // 最優先（高品質・混雑に強い・background & flex対応）
+    'gemini-3.5-flash-lite'  // フォールバック（超高速・flex対応）
   ]
 };
 
