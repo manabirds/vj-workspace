@@ -9,7 +9,16 @@ __PARAM_REGISTRATIONS__
 		SetFragmentShader( fragmentShaderCode );
 	}
 
+	void Update() override
+	{
+		auto revParam = GetParam( "reverse" );
+		bool isRev    = revParam ? ( revParam->GetValue() > 0.5f ) : false;
+		signedTime += isRev ? -deltaTime : deltaTime;
+		shader.Set( "time", signedTime );
+	}
+
 private:
+	float signedTime = 0.0f;
 	static constexpr const char* fragmentShaderCode = R"FFGL_ISF_FRAG__(
 __FRAGMENT_SHADER_CODE__
 )FFGL_ISF_FRAG__";

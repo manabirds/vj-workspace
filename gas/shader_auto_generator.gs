@@ -158,12 +158,13 @@ Create one original, production-ready ISF 2.0 fragment shader (.fs) for live VJ 
 - Target Layer: ${spec.layerRole}
 - Technical Requirements:
   1. Must be valid ISF 2.0 format starting with /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ strict JSON metadata header (all keys MUST be double-quoted uppercase like "INPUTS", "NAME", "TYPE", "DEFAULT", "MIN", "MAX" — never use "parameters").
-  2. Include 6 to 8 float INPUT parameters (always include "speed" with DEFAULT 0.6~1.0 and "hueShift", plus musical pulse/intensity/geometry controls).
+  2. Include 6 to 8 float INPUT parameters (always include "speed" with DEFAULT 0.6~1.0 and "hueShift", plus musical pulse/intensity/geometry controls). Do NOT define "reverse", "blackCut", or "outputGain" (those are injected automatically by the FFGL host wrapper).
   3. SAFETY & COMFORT: Do NOT create harsh high-frequency strobes or rapid full-screen flashing (avoid fast oscillating blackouts like sin(TIME * 15.0) or abrupt step() flickers). Prefer smooth, hypnotic, musical motion. If you include any "strobe", "flash", or "blink" parameter, its DEFAULT MUST be 0.0 (off by default).
-  4. Standard ISF uniforms: RENDERSIZE, TIME, gl_FragCoord, gl_FragColor. Do NOT use external textures or multipass buffers so it compiles cleanly into a single-pass FFGL plugin (.dll).
-  5. Avoid syntax errors, undefined functions, or WebGL2-only constructs that fail in standard OpenGL 2.1/3.3/4.1 FFGL compilers.
-  6. Output luminance into alpha channel for Layer 3 overlays (gl_FragColor = vec4(col, luma);), or 1.0 for Layer 2 backgrounds.
-  7. Keep shaderCode clean and concise (around 70-130 lines) and guideMarkdown concise (under 25 lines) so the JSON response never truncates.
+  4. ANTI-WHITEOUT & LAYERING: Keep background areas dark/deep (RGB < 0.05 or pure black 0,0,0) with generous dark negative space so clips stack cleanly via Add/Screen without washing out lower layers. Keep glowIntensity DEFAULT modest (0.4~0.8, MAX <= 1.5) and apply soft highlight compression (e.g. col / (1.0 + col * 0.5)) instead of unbounded additive accumulation that clips to white.
+  5. Standard ISF uniforms: RENDERSIZE, TIME, gl_FragCoord, gl_FragColor. Do NOT use external textures or multipass buffers so it compiles cleanly into a single-pass FFGL plugin (.dll).
+  6. Avoid syntax errors, undefined functions, or WebGL2-only constructs that fail in standard OpenGL 2.1/3.3/4.1 FFGL compilers.
+  7. Output luminance into alpha channel for Layer 3 overlays (gl_FragColor = vec4(col, luma);), or 1.0 for Layer 2 backgrounds.
+  8. Keep shaderCode clean and concise (around 70-130 lines) and guideMarkdown concise (under 25 lines) so the JSON response never truncates.
 
 Return a JSON object with:
 - "slug": Short PascalCase English title (max 24 chars, e.g., "BrutalistMonolith").

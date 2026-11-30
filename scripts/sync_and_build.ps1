@@ -239,11 +239,45 @@ foreach ($fs in $fsFiles) {
         }
     }
 
+    # Inject standard VJ controls (reverse playback, anti-whiteout blackCut & outputGain)
+    $existingLower = $inputNames | ForEach-Object { $_.ToLowerInvariant() }
+    if ($existingLower -notcontains "reverse") {
+        $paramRegs += "`t`tAddParam( ffglqs::ParamBool::Create( `"reverse`", false ) );`r`n"
+    }
+    if ($existingLower -notcontains "blackcut") {
+        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"blackCut`", 0.10f, { 0.0f, 0.6f } ) );`r`n"
+    }
+    if ($existingLower -notcontains "outputgain") {
+        $paramRegs += "`t`tAddParam( ffglqs::ParamRange::Create( `"outputGain`", 0.85f, { 0.1f, 2.0f } ) );`r`n"
+    }
+
     # Remove duplicate uniform declarations if present in GLSL body
     foreach ($uName in $inputNames) {
         $glslBody = [regex]::Replace($glslBody, "(?m)^\s*uniform\s+\w+\s+$([regex]::Escape($uName))\s*;.*$", "")
     }
     $glslBody = [regex]::Replace($glslBody, '(?m)^\s*#version\s+.*$', '')
+
+    # Wrap void main() with anti-whiteout (black-level cut + gain + chromatic soft-knee rolloff)
+    $postProcessWrapper = ""
+    if ($glslBody -match '\bvoid\s+main\s*\(\s*(?:void\s*)?\)') {
+        $glslBody = [regex]::Replace($glslBody, '\bvoid\s+main\s*\(\s*(?:void\s*)?\)', 'void _isf_main()', 1)
+        $postProcessWrapper = @"
+
+void main() {
+	_isf_main();
+	vec3 _c = max(fragColor.rgb, vec3(0.0));
+	_c = max(_c - vec3(blackCut), vec3(0.0)) / max(1.0 - blackCut, 0.001);
+	_c *= outputGain;
+	float _peak = max(_c.r, max(_c.g, _c.b));
+	if (_peak > 0.72) {
+		float _over = _peak - 0.72;
+		float _compressed = 0.72 + (_over * 0.28 / (0.28 + _over));
+		_c *= (_compressed / _peak);
+	}
+	fragColor.rgb = clamp(_c, 0.0, 1.0);
+}
+"@
+    }
 
     # Inject ISF -> FFGL 4.10 core compatibility defines
     $compatHeader = @"
@@ -256,7 +290,7 @@ foreach ($fs in $fsFiles) {
 #define vv_FragNormCoord i_uv
 
 "@
-    $finalGlsl = $compatHeader + $glslBody.TrimStart()
+    $finalGlsl = $compatHeader + $glslBody.TrimStart() + $postProcessWrapper
 
     # Deterministic 4-char FFGL Plugin ID from pluginName
     $sha = [System.Security.Cryptography.SHA256]::Create()
