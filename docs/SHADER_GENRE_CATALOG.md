@@ -36,6 +36,8 @@
   - Liquid Metal / Ferrofluid、Bioluminescent Coral、Voronoi Caustics（水面反射）、Nebula Dust
 - **Minimal / Kinetic Typography / Optical**:
   - Op-Art Moire（モアレ干渉縞）、Kinetic Stripes、Pendulum Wave、Lissajous Curves
+- **Pop / Kawaii / Motifs**:
+  - Glowing Hearts（ハート）、Twinkling Stars（星）、Sparkle / Bokeh Particles（パーティクル）、Falling Snowflakes（雪）、Butterfly Silhouettes（蝶）、Flying Birds（鳥）、Neon Cat（猫）
 
 ---
 

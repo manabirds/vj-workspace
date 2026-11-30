@@ -9,9 +9,8 @@ const CONFIG = {
   GITHUB_BRANCH: 'main',
   TARGET_DIR: 'shaders/inbox',
   GEMINI_MODELS: [
-    'gemini-4-hydrogen',   // 最優先モデル
-    'gemini-3.5-flash',    // 混雑時フォールバック1
-    'gemini-3.5-flash-lite'// 混雑時フォールバック2
+    'gemini-3.5-flash',      // メイン（高速・低コスト・高品質）
+    'gemini-3.5-flash-lite'  // 混雑時フォールバック
   ]
 };
 
@@ -23,14 +22,14 @@ const SHADER_CATEGORIES = [
   {
     code: 'Geometric',
     name: '幾何学（マンダラ・トンネル・神聖幾何学・フラクタル）',
-    weight: 25,
+    weight: 20,
     layers: [3, 4],
     prompt: 'Sacred geometry, kaleidoscopic mandala, infinite polygonal tunnel, or glowing wireframe fractal with rich depth and symmetry.'
   },
   {
     code: 'Techno',
     name: 'テクノ（ブルータリスト・モノクロ構造・インダストリアル）',
-    weight: 20,
+    weight: 15,
     layers: [2, 3, 4],
     prompt: 'Minimalist brutalist architecture raymarching, industrial hydraulic grids, stark high-contrast monochrome/accent geometric structures, or oscilloscope waves suitable for Techno / Industrial.'
   },
@@ -51,7 +50,7 @@ const SHADER_CATEGORIES = [
   {
     code: 'Glitch',
     name: 'グリッチ（CRT・スキャンライン・デジタルノイズ）',
-    weight: 15,
+    weight: 10,
     layers: [3, 4],
     prompt: 'Controlled digital glitch blocks, CRT scanline interference, chromatic aberration bars, or fragmented data streams (keep motion readable and non-seizure inducing).'
   },
@@ -61,6 +60,13 @@ const SHADER_CATEGORIES = [
     weight: 10,
     layers: [2, 3, 4],
     prompt: 'Op-Art moire interference patterns, kinetic rotating stripes, pendulum waves, or hypnotic Lissajous curves.'
+  },
+  {
+    code: 'Pop',
+    name: 'ポップ＆キュート（ハート・星・雪・パーティクル・鳥・蝶・猫）',
+    weight: 15,
+    layers: [3, 4],
+    prompt: 'Playful, stylish Pop / Kawaii neon VJ visual using clean 2D GLSL SDFs. Pick ONE distinct motif from: floating glowing hearts, twinkling 5-point stars, drifting sparkle/bokeh particles, gentle falling snowflakes, flapping butterfly silhouettes, flying bird silhouettes, or cute neon cat face/ears silhouette. Keep dark negative space for clean Layer 3/4 compositing.'
   }
 ];
 
@@ -90,6 +96,7 @@ function generateAndPushVJShader() {
 
   const shaderPath = `${CONFIG.TARGET_DIR}/${baseName}.fs`;
   const readmePath = `${CONFIG.TARGET_DIR}/${baseName}.md`;
+  const guideMarkdown = buildGuideMarkdown(baseName, spec, generated);
 
   // 4. GitHub API で .fs（シェーダー本体）と .md（Resolumeパラメーター解説）をPush
   pushFileToGitHub(
@@ -102,11 +109,49 @@ function generateAndPushVJShader() {
   pushFileToGitHub(
     githubToken,
     readmePath,
-    generated.guideMarkdown,
+    guideMarkdown,
     `docs(shader): add parameter guide for ${baseName}`
   );
 
   console.log(`Successfully pushed: ${shaderPath}`);
+}
+
+/**
+ * .md ガイドを GAS 側でテンプレート生成（Gemini の出力トークン削減用）
+ */
+function buildGuideMarkdown(baseName, spec, generated) {
+  const blend = spec.layer === 2 ? 'Normal / Alpha' : (spec.layer === 3 ? 'Add / Screen' : 'Add / Lighten / Alpha');
+  const lines = [
+    `# ${baseName} (${generated.slug})`,
+    '',
+    `- **ジャンル**: ${spec.categoryName}`,
+    `- **推奨レイヤー**: Layer ${spec.layer}（推奨ブレンド: ${blend}）`,
+    `- **概要**: ${generated.summary || ''}`,
+    '',
+    '## パラメーター一覧',
+    '| パラメーター | デフォルト | 最小 | 最大 |',
+    '| :--- | :---: | :---: | :---: |'
+  ];
+
+  const m = generated.shaderCode.match(/\/\*\s*(\{[\s\S]*?\})\s*\*\//);
+  if (m) {
+    try {
+      const meta = JSON.parse(m[1]);
+      const inputs = meta.INPUTS || meta.inputs || [];
+      for (const p of inputs) {
+        const name = p.NAME || p.name || '';
+        if (!name) continue;
+        lines.push(`| \`${name}\` | ${p.DEFAULT ?? p.default ?? '-'} | ${p.MIN ?? p.min ?? '-'} | ${p.MAX ?? p.max ?? '-'} |`);
+      }
+    } catch (e) {
+      lines.push('| *(ISFメタデータ解析スキップ)* | - | - | - |');
+    }
+  }
+
+  lines.push('| `reverse` | `false` | - | - |');
+  lines.push('| `blackCut` | `0.10` | `0.0` | `0.6` |');
+  lines.push('| `outputGain` | `0.85` | `0.1` | `2.0` |');
+  return lines.join('\n');
 }
 
 /**
@@ -149,43 +194,39 @@ function selectShaderSpec() {
  * Gemini API 呼び出し（Structured Output でコードと解説を分離取得）
  */
 function callGeminiForShader(apiKey, spec) {
-  const prompt = `
-You are an expert VJ shader programmer specializing in Resolume Arena 7 (ISF 2.0 / GLSL / FFGL).
-Create one original, production-ready ISF 2.0 fragment shader (.fs) for live VJ performances.
+  const prompt = `Expert Resolume Arena 7 (ISF 2.0 / GLSL / FFGL) VJ shader programmer.
+Create 1 original ISF 2.0 fragment shader (.fs).
+- Style: ${spec.stylePrompt}
+- Layer: ${spec.layerRole}
+Rules:
+1. Start with strict ISF 2.0 JSON: /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ (double-quoted uppercase keys only, never "parameters").
+2. 6-8 float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift"; do NOT define "reverse", "blackCut", or "outputGain").
+3. No harsh strobes/flashing; if any "strobe"/"flash"/"blink" param exists, DEFAULT must be 0.0.
+4. Anti-whiteout: dark/black background (RGB < 0.05) with negative space, modest glowIntensity (DEFAULT 0.4~0.8, MAX <= 1.5), soft highlight compression.
+5. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
+6. Layer 3 alpha = luma; Layer 2 alpha = 1.0.
+7. Keep shaderCode concise (60-120 lines).
 
-[Target Specification]
-- Genre / Visual Style: ${spec.stylePrompt}
-- Target Layer: ${spec.layerRole}
-- Technical Requirements:
-  1. Must be valid ISF 2.0 format starting with /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ strict JSON metadata header (all keys MUST be double-quoted uppercase like "INPUTS", "NAME", "TYPE", "DEFAULT", "MIN", "MAX" — never use "parameters").
-  2. Include 6 to 8 float INPUT parameters (always include "speed" with DEFAULT 0.6~1.0 and "hueShift", plus musical pulse/intensity/geometry controls). Do NOT define "reverse", "blackCut", or "outputGain" (those are injected automatically by the FFGL host wrapper).
-  3. SAFETY & COMFORT: Do NOT create harsh high-frequency strobes or rapid full-screen flashing (avoid fast oscillating blackouts like sin(TIME * 15.0) or abrupt step() flickers). Prefer smooth, hypnotic, musical motion. If you include any "strobe", "flash", or "blink" parameter, its DEFAULT MUST be 0.0 (off by default).
-  4. ANTI-WHITEOUT & LAYERING: Keep background areas dark/deep (RGB < 0.05 or pure black 0,0,0) with generous dark negative space so clips stack cleanly via Add/Screen without washing out lower layers. Keep glowIntensity DEFAULT modest (0.4~0.8, MAX <= 1.5) and apply soft highlight compression (e.g. col / (1.0 + col * 0.5)) instead of unbounded additive accumulation that clips to white.
-  5. Standard ISF uniforms: RENDERSIZE, TIME, gl_FragCoord, gl_FragColor. Do NOT use external textures or multipass buffers so it compiles cleanly into a single-pass FFGL plugin (.dll).
-  6. Avoid syntax errors, undefined functions, or WebGL2-only constructs that fail in standard OpenGL 2.1/3.3/4.1 FFGL compilers.
-  7. Output luminance into alpha channel for Layer 3 overlays (gl_FragColor = vec4(col, luma);), or 1.0 for Layer 2 backgrounds.
-  8. Keep shaderCode clean and concise (around 70-130 lines) and guideMarkdown concise (under 25 lines) so the JSON response never truncates.
-
-Return a JSON object with:
-- "slug": Short PascalCase English title (max 24 chars, e.g., "BrutalistMonolith").
-- "shaderCode": Complete raw ISF .fs shader code (no markdown fences).
-- "guideMarkdown": Concise Japanese documentation explaining the theme, target layer (${spec.layer}), recommended Resolume blend mode (Add/Screen/Alpha), and parameter mapping table in Markdown.
-`;
+Return JSON:
+- "slug": Short PascalCase English title (max 24 chars).
+- "summary": 1 concise Japanese sentence describing the visual.
+- "shaderCode": Raw ISF .fs code (no markdown fences).`;
 
   const payload = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.85,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 4096,
+      thinkingConfig: { thinkingLevel: 'LOW' },
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
         properties: {
           slug: { type: 'STRING' },
-          shaderCode: { type: 'STRING' },
-          guideMarkdown: { type: 'STRING' }
+          summary: { type: 'STRING' },
+          shaderCode: { type: 'STRING' }
         },
-        required: ['slug', 'shaderCode', 'guideMarkdown']
+        required: ['slug', 'summary', 'shaderCode']
       }
     }
   };
