@@ -11,7 +11,9 @@ const CONFIG = {
   THINKING_LEVEL: 'LOW',     // 'LOW' (高品質・高速・低トークン) / 'MINIMAL' (最速)
   GEMINI_MODELS: [
     'gemini-3.5-flash',      // メイン（安定・高品質・高速）
-    'gemini-3.5-flash-lite'  // フォールバック（混雑時用）
+    'gemini-3.5-flash-lite', // フォールバック1
+    'gemini-2.5-flash',      // フォールバック2（別世代プール）
+    'gemini-2.5-flash-lite'  // フォールバック3（別世代プール）
   ]
 };
 
@@ -308,8 +310,35 @@ Return JSON:
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const maxAttempts = (i === 0 && models.length > 1) ? 1 : 2;
 
+    // モデル世代に合わせて generationConfig を構築（thinkingLevel は Gemini 3.x 系のみ付与）
+    const genConfig = {
+      temperature: 0.85,
+      maxOutputTokens: 8192,
+      responseMimeType: 'application/json',
+      responseSchema: payload.generationConfig.responseSchema
+    };
+    if (model.indexOf('gemini-3') === 0) {
+      genConfig.thinkingConfig = { thinkingLevel: CONFIG.THINKING_LEVEL };
+    }
+    const modelOptions = {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({ contents: payload.contents, generationConfig: genConfig }),
+      muteHttpExceptions: true
+    };
+
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const response = UrlFetchApp.fetch(url, options);
+      let response;
+      try {
+        response = UrlFetchApp.fetch(url, modelOptions);
+      } catch (fetchErr) {
+        const safeMsg = String(fetchErr.message || fetchErr).replace(/key=[^&\s]+/g, 'key=***');
+        lastError = new Error(`[${model}] Fetch failed: ${safeMsg}`);
+        console.warn(`Attempt ${attempt} (${model}) network/timeout error: ${lastError.message}`);
+        Utilities.sleep(2000);
+        break;
+      }
+
       const status = response.getResponseCode();
       const body = response.getContentText();
 
@@ -317,10 +346,10 @@ Return JSON:
         lastError = new Error(`[${model}] Gemini API Error (${status}): ${body}`);
         console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
         if (status === 429 || status === 503) {
-          Utilities.sleep(300);
+          Utilities.sleep(3000);
           break;
         }
-        Utilities.sleep(500);
+        Utilities.sleep(1000);
         continue;
       }
 
@@ -351,7 +380,25 @@ Return JSON:
 }
 
 /**
- * GitHub REST API でファイルを作成・更新（UTF-8 Base64変換対応）
+ * リトライ付き UrlFetchApp ラッパー（Address unavailable 等の一時エラー対策）
+ */
+function fetchWithRetry(url, options, maxRetries) {
+  const retries = maxRetries || 3;
+  let lastErr = null;
+  for (let i = 1; i <= retries; i++) {
+    try {
+      return UrlFetchApp.fetch(url, options);
+    } catch (e) {
+      lastErr = e;
+      console.warn(`Fetch attempt ${i}/${retries} failed: ${e.message}`);
+      if (i < retries) Utilities.sleep(2000 * i);
+    }
+  }
+  throw lastErr;
+}
+
+/**
+ * GitHub REST API でファイルを作成・更新（UTF-8 Base64変換・リトライ対応）
  */
 function pushFileToGitHub(token, filePath, contentText, commitMessage, skipExistingCheck) {
   const url = `https://api.github.com/repos/${CONFIG.GITHUB_OWNER}/${CONFIG.GITHUB_REPO}/contents/${filePath}`;
@@ -363,11 +410,11 @@ function pushFileToGitHub(token, filePath, contentText, commitMessage, skipExist
 
   let sha = null;
   if (!skipExistingCheck) {
-    const getRes = UrlFetchApp.fetch(url + `?ref=${CONFIG.GITHUB_BRANCH}`, {
+    const getRes = fetchWithRetry(url + `?ref=${CONFIG.GITHUB_BRANCH}`, {
       method: 'get',
       headers: headers,
       muteHttpExceptions: true
-    });
+    }, 3);
     if (getRes.getResponseCode() === 200) {
       sha = JSON.parse(getRes.getContentText()).sha;
     }
@@ -384,13 +431,13 @@ function pushFileToGitHub(token, filePath, contentText, commitMessage, skipExist
     payload.sha = sha;
   }
 
-  const putRes = UrlFetchApp.fetch(url, {
+  const putRes = fetchWithRetry(url, {
     method: 'put',
     headers: headers,
     contentType: 'application/json',
     payload: JSON.stringify(payload),
     muteHttpExceptions: true
-  });
+  }, 3);
 
   const putStatus = putRes.getResponseCode();
   if (putStatus !== 200 && putStatus !== 201) {
