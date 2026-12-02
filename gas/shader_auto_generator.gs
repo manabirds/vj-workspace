@@ -263,6 +263,26 @@ function selectShaderSpec() {
 }
 
 /**
+ * 日本時間（JST）に応じてモデル優先順を自動切替
+ * - 昼間 (06:00〜20:59): gemini-3.8-flash 優先（高品質・RPD 20枠を節約運用）
+ * - 夜間 (21:00〜05:59): gemini-3.5-flash-lite 優先（混雑帯の503による上位枠浪費を防止）
+ */
+function getModelsForCurrentTime() {
+  const hour = parseInt(Utilities.formatDate(new Date(), 'Asia/Tokyo', 'H'), 10);
+  if (hour >= 6 && hour < 21) {
+    console.log(`Time-based model routing (JST ${hour}:xx Day): prioritizing gemini-3.8-flash`);
+    return CONFIG.GEMINI_MODELS;
+  }
+  console.log(`Time-based model routing (JST ${hour}:xx Night): prioritizing gemini-3.5-flash-lite`);
+  return [
+    'gemini-3.5-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-2.5-flash'
+  ];
+}
+
+/**
  * Gemini API 呼び出し（generateContent / Structured Output）
  */
 function callGeminiForShader(apiKey, spec, forcedModel) {
@@ -312,7 +332,7 @@ Return JSON:
   };
 
   let lastError = null;
-  const models = forcedModel ? [forcedModel] : CONFIG.GEMINI_MODELS;
+  const models = forcedModel ? [forcedModel] : getModelsForCurrentTime();
 
   for (let i = 0; i < models.length; i++) {
     const model = models[i];
