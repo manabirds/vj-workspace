@@ -10,10 +10,11 @@ const CONFIG = {
   TARGET_DIR: 'shaders/inbox',
   THINKING_LEVEL: 'LOW',     // 'LOW' (高品質・高速・低トークン) / 'MINIMAL' (最速)
   GEMINI_MODELS: [
-    'gemini-3.5-flash',      // メイン（安定・高品質・高速）
-    'gemini-3.5-flash-lite', // フォールバック1
-    'gemini-2.5-flash',      // フォールバック2（別世代プール）
-    'gemini-2.5-flash-lite'  // フォールバック3（別世代プール）
+    'gemini-3.8-flash',      // メイン（最新・高コーディング品質・RPD 20）
+    'gemini-3.5-flash',      // フォールバック1
+    'gemini-3.5-flash-lite', // フォールバック2
+    'gemini-2.5-flash',      // フォールバック3
+    'gemini-2.5-flash-lite'  // フォールバック4
   ]
 };
 
