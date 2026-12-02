@@ -31,22 +31,29 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Techno',
-    name: 'テクノ（ブルータリスト・モノクロ構造・インダストリアル）',
+    name: 'テクノ（複雑インダストリアル構造・精密回路・サイバー建築）',
+    weight: 10,
+    layers: [3, 4],
+    prompt: 'Complex, multi-layered industrial architecture raymarching with moving mechanical gates, intricate circuit-board corridors, and glowing wireframe structural trusses (avoid plain flat walls or single simple boxes).'
+  },
+  {
+    code: 'Mecha',
+    name: 'メカ・マシン（多重ギア・タービン・油圧ピストン・SFエンジンコア）',
     weight: 15,
-    layers: [2, 3, 4],
-    prompt: 'Minimalist brutalist architecture raymarching, industrial hydraulic grids, stark high-contrast monochrome/accent geometric structures, or oscilloscope waves suitable for Techno / Industrial.'
+    layers: [3, 4],
+    prompt: 'Intricate mechanical & cyber-machine 3D/2.5D structures: interlocking rotating gears and turbines, rhythmic hydraulic pistons, glowing reactor/engine core rings, cooling fins, or detailed sci-fi robotic/spaceship interior machinery with metallic specular highlights and neon accents.'
   },
   {
     code: 'Cyberpunk',
     name: 'サイバーパンク＆EDM（ステージレーザー・ネオンハイウェイ・エナジーウェーブ）',
-    weight: 25,
+    weight: 20,
     layers: [3, 4],
     prompt: 'High-energy EDM festival stage & Cyberpunk visual with BOLD, FAST, FULL-SCREEN MOTION. Pick from: sweeping volumetric concert laser beams fanning across the frame, high-speed neon cyber-city perspective grid/highway flying toward the camera, or pulsing multi-ring energy shockwaves. Do NOT make static/slow HUD radars or thin telemetry scanners.'
   },
   {
     code: 'Abstract',
     name: 'アブストラクト（極彩色プラズマ渦・ネオン流体・オーロラ）',
-    weight: 20,
+    weight: 15,
     layers: [2, 4],
     prompt: 'Vibrant, high-saturation, dynamic full-frame abstract motion like swirling neon plasma vortexes, fast-flowing iridescent liquid ribbons, or vivid psychedelic domain-warped aurora waves with strong movement and rich color contrast.'
   },
@@ -266,10 +273,11 @@ Rules:
 1. Start with strict ISF 2.0 JSON: /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ (double-quoted uppercase keys only, never "parameters").
 2. 6-8 float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift"; do NOT define "reverse", "timeline", "blackCut", or "outputGain").
 3. No harsh strobes/flashing; if any "strobe"/"flash"/"blink" param exists, DEFAULT must be 0.0.
-4. Anti-whiteout & visibility: dark/black background (RGB < 0.05) with negative space, bright visible foreground shapes (peak RGB 0.6~1.0) even at TIME=0 for thumbnails, modest glowIntensity (DEFAULT 0.6~0.9, MAX <= 1.5), soft highlight compression.
-5. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Do NOT re-declare uniform RENDERSIZE or TIME. Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
-6. Layer 3 alpha = luma; Layer 2 alpha = 1.0.
-7. Keep shaderCode concise (60-130 lines).
+4. Anti-whiteout & visibility: dark/black background (RGB < 0.05) with negative space, BOLD bright visible foreground shapes/beams (peak RGB 0.8~1.0, never dim/faint) even at TIME=0 for thumbnails, modest glowIntensity (DEFAULT 0.7~1.0, MAX <= 1.5), soft highlight compression.
+5. 3D Raymarching camera safety: NEVER place a blocking flat wall in front of the camera or let ro clip into solid geometry! Either orbit outside at radius >= 3.5 looking at origin, OR carve an open central corridor (d = max(d, -(length(p.xy) - 1.2))) with infinite mod(p.z, ...) repetition so motion never stops or flickers.
+6. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Do NOT re-declare uniform RENDERSIZE or TIME. Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
+7. Layer 3 alpha MUST use max channel: float alpha = clamp(max(col.r, max(col.g, col.b)) * 1.3, 0.0, 1.0); (NEVER use dot() luminance for alpha, which makes blue/red lasers too faint). Layer 2 alpha = 1.0.
+8. Keep shaderCode concise (60-130 lines).
 
 Return JSON:
 - "slug": Short PascalCase English title (max 24 chars).
