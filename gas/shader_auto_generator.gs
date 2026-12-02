@@ -41,7 +41,7 @@ const SHADER_CATEGORIES = [
     name: 'メカ・マシン（多重ギア・タービン・油圧ピストン・SFエンジンコア）',
     weight: 15,
     layers: [3, 4],
-    prompt: 'Intricate mechanical & cyber-machine 3D/2.5D structures: interlocking rotating gears and turbines, rhythmic hydraulic pistons, glowing reactor/engine core rings, cooling fins, or detailed sci-fi robotic/spaceship interior machinery with metallic specular highlights and neon accents.'
+    prompt: 'Intricate 2.5D multi-layered cyber-machine & mechanical structures (prefer crisp layered 2D/2.5D SDFs over risky raymarching, OR if raymarching, orbit camera OUTSIDE at radius >= 4.0): interlocking counter-rotating toothed gears, radial turbine blades, rhythmic hydraulic pistons, glowing reactor core rings, and metallic circuit plates with bold neon edges and specular sheen.'
   },
   {
     code: 'Cyberpunk',
@@ -274,8 +274,8 @@ Rules:
 2. 6-8 float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift"; do NOT define "reverse", "timeline", "blackCut", or "outputGain").
 3. No harsh strobes/flashing; if any "strobe"/"flash"/"blink" param exists, DEFAULT must be 0.0.
 4. Anti-whiteout & visibility: dark/black background (RGB < 0.05) with negative space, BOLD bright visible foreground shapes/beams (peak RGB 0.8~1.0, never dim/faint) even at TIME=0 for thumbnails, modest glowIntensity (DEFAULT 0.7~1.0, MAX <= 1.5), soft highlight compression.
-5. 3D Raymarching camera safety: NEVER place a blocking flat wall in front of the camera or let ro clip into solid geometry! Either orbit outside at radius >= 3.5 looking at origin, OR carve an open central corridor (d = max(d, -(length(p.xy) - 1.2))) with infinite mod(p.z, ...) repetition so motion never stops or flickers.
-6. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Do NOT re-declare uniform RENDERSIZE or TIME. Valid OpenGL 2.1/3.3/4.1 GLSL (no external textures/multipass/WebGL2-only syntax).
+5. 3D Raymarching camera safety: NEVER place any geometry/cylinder/wall along the camera ray origin! If ro is at (0,0,z), keep length(p.xy) < 1.0 completely EMPTY (never subtract/union a central cylinder at (0,0)), OR orbit camera outside at radius >= 4.0 looking at origin.
+6. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Do NOT re-declare uniform RENDERSIZE or TIME. Double-check every variable name and syntax (no typos, no stray labels like "state:", no undeclared variables). Valid OpenGL 2.1/3.3/4.1 GLSL.
 7. Layer 3 alpha MUST use max channel: float alpha = clamp(max(col.r, max(col.g, col.b)) * 1.3, 0.0, 1.0); (NEVER use dot() luminance for alpha, which makes blue/red lasers too faint). Layer 2 alpha = 1.0.
 8. Keep shaderCode concise (60-130 lines).
 

@@ -5,6 +5,7 @@ ffgl-builder/ffgl/
 # Build artifacts, generated C++ plugins, logs, and local binaries
 ffgl-builder/build/
 ffgl-builder/plugins/
+ffgl-builder/tools/*.exe
 dist/
 logs/
 

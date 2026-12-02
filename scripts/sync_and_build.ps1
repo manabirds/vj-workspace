@@ -299,6 +299,35 @@ void main() {
 "@
     $finalGlsl = $compatHeader + $glslBody.TrimStart() + $postProcessWrapper
 
+    # Pre-validate GLSL with OpenGL 4.10 Core compiler if glsl_check.exe is available
+    $glslChecker = Join-Path $BuilderRoot "tools\glsl_check.exe"
+    if (Test-Path $glslChecker) {
+        $uniformDecl = ""
+        foreach ($line in ($paramRegs -split "`r?`n")) {
+            if ($line -match 'ParamRange::Create\(\s*"([^"]+)"') {
+                $uniformDecl += "uniform float $($Matches[1]);`n"
+            } elseif ($line -match 'ParamRange::CreateInteger\(\s*"([^"]+)"') {
+                $uniformDecl += "uniform float $($Matches[1]);`n"
+            } elseif ($line -match 'ParamBool::Create\(\s*"([^"]+)"') {
+                $uniformDecl += "uniform bool $($Matches[1]);`n"
+            } elseif ($line -match 'AddHueColorParam\(\s*"([^"]+)"') {
+                $uniformDecl += "uniform vec4 $($Matches[1]);`n"
+            }
+        }
+        $checkSrc = "#version 410 core`nout vec4 fragColor;`nuniform vec2 resolution;`nuniform float time;`nuniform float deltaTime;`nuniform int frame;`nuniform float bpm;`nuniform float phase;`nin vec2 i_uv;`n" + $uniformDecl + $finalGlsl
+        $tmpFrag = [System.IO.Path]::GetTempFileName()
+        try {
+            Set-Content -Path $tmpFrag -Value $checkSrc -Encoding UTF8
+            $chkOut = & $glslChecker $tmpFrag 2>&1
+            if ($LASTEXITCODE -eq 1) {
+                Write-Log "WARNING: GLSL compile failed for $($fs.Name). Skipping DLL build.`n$chkOut"
+                continue
+            }
+        } finally {
+            Remove-Item -Path $tmpFrag -Force -ErrorAction SilentlyContinue
+        }
+    }
+
     # Deterministic 4-char FFGL Plugin ID from pluginName
     $sha = [System.Security.Cryptography.SHA256]::Create()
     $idBytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($pluginName))
