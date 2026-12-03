@@ -317,9 +317,13 @@ void main() {
         $checkSrc = "#version 410 core`nout vec4 fragColor;`nuniform vec2 resolution;`nuniform float time;`nuniform float deltaTime;`nuniform int frame;`nuniform float bpm;`nuniform float phase;`nin vec2 i_uv;`n" + $uniformDecl + $finalGlsl
         $tmpFrag = [System.IO.Path]::GetTempFileName()
         try {
-            Set-Content -Path $tmpFrag -Value $checkSrc -Encoding UTF8
-            $chkOut = & $glslChecker $tmpFrag 2>&1
-            if ($LASTEXITCODE -eq 1) {
+            [System.IO.File]::WriteAllText($tmpFrag, $checkSrc, (New-Object System.Text.UTF8Encoding $false))
+            $prevErrPref = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            $chkOut = (& $glslChecker $tmpFrag 2>&1 | Out-String).Trim()
+            $chkExit = $LASTEXITCODE
+            $ErrorActionPreference = $prevErrPref
+            if ($chkExit -eq 1) {
                 Write-Log "WARNING: GLSL compile failed for $($fs.Name). Skipping DLL build.`n$chkOut"
                 continue
             }
