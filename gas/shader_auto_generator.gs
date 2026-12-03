@@ -32,10 +32,10 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Techno',
-    name: 'テクノ（複雑インダストリアル構造・精密回路・サイバー建築）',
-    weight: 10,
+    name: 'テクノ（3D光源ブルータリスト・金属ゲート・インダストリアル構造）',
+    weight: 15,
     layers: [3, 4],
-    prompt: 'Complex, multi-layered industrial architecture raymarching with moving mechanical gates, intricate circuit-board corridors, and glowing wireframe structural trusses (avoid plain flat walls or single simple boxes).'
+    prompt: 'Heavy, architectural Techno & Industrial VJ visual using 2.5D SDF normal lighting (orbiting 3D point light, brushed-metal specular highlights, and sharp neon rim edges) or safe <=40-step raymarching (keep camera ray path empty at length(p.xy) < 1.0). Build bold, high-contrast structures: interlocking brutalist monoliths, sliding heavy blast gates, structural wireframe trusses, and rhythmic industrial circuit panels in stark monochrome/gunmetal with vivid laser-red or electric-cyan accents. Avoid empty dark rooms or plain flat gray walls.'
   },
   {
     code: 'Mecha',
