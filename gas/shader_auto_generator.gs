@@ -39,10 +39,10 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Mecha',
-    name: 'メカ・マシン（多重ギア・タービン・油圧ピストン・SFエンジンコア）',
+    name: 'メカ・マシン（SFリアクター・多重ギア・3D光源メタリック・エネルギーコア）',
     weight: 15,
     layers: [3, 4],
-    prompt: 'Intricate 2.5D multi-layered cyber-machine & mechanical structures (prefer crisp layered 2D/2.5D SDFs over risky raymarching, OR if raymarching, orbit camera OUTSIDE at radius >= 4.0): interlocking counter-rotating toothed gears, radial turbine blades, rhythmic hydraulic pistons, glowing reactor core rings, and metallic circuit plates with bold neon edges and specular sheen.'
+    prompt: 'Flashy, high-detail Sci-Fi Mecha & Reactor Core visual using 2.5D SDF normal lighting (orbiting 3D point light, metallic specular highlights, and neon rim light) or lightweight 3D raymarching (<= 40 steps, camera outside at radius >= 4.0). Combine multiple interlocking elements: counter-rotating toothed gears, glowing plasma reactor rings, radial turbine blades, sweeping laser lock-on reticles, and energetic power-surge pulses. Do NOT generate plain empty square grids or dull flat wireframes.'
   },
   {
     code: 'Cyberpunk',
@@ -74,10 +74,10 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Pop',
-    name: 'ポップ（ネオン星・キラキラパーティクル・紙吹雪・雪・ハート）',
+    name: 'ポップ＆キュート（キャンディ星・ハート・キラキラ・ツヤ感3Dボケ）',
     weight: 10,
     layers: [3, 4],
-    prompt: 'Flashy, vibrant Pop festival neon VJ visual using clean, mathematically exact 2D GLSL shapes (avoid broken complex animal SDFs). Pick ONE motif: twinkling 4-point/5-point neon stars bursting outward, dense colorful glowing bokeh/confetti particles drifting, sparkling radial snowflake crystals, or clean symmetric hearts using exact polar/cardioid SDF. Keep rich multi-color gradients and lively motion.'
+    prompt: 'Bright, cute, vibrant Pop festival VJ visual with glossy 2.5D candy/jewel 3D lighting (specular highlights & rim glow on SDFs). Combine rich lively layers: plump symmetric hearts (exact cardioid/circle-union SDF), crisp 5-point stars, 4-point twinkling diamond sparkles, colorful pastel/neon bokeh bubbles, and rainbow gradient waves bouncing smoothly. Do NOT generate dim, sparse, or distorted shapes — keep foreground shapes bright, plump, glossy, and joyful.'
   }
 ];
 
