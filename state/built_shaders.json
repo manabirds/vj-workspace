@@ -39,16 +39,26 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_021_20261201_0322.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_021_20261201_0322.dll"
                                                      },
-    "shaders/inbox/Cyberpunk_003_20261128_1252.fs":  {
-                                                         "hash":  "6DF703797610C16667B07FC74FD9E24945CAC75FD96DEBF07C879CBC1A32E032",
-                                                         "builtAt":  "2026-11-30T22:54:52.4205270+09:00",
-                                                         "pluginName":  "Cyberpunk_003_20261128_1252",
-                                                         "displayName":  "Cyberpunk_003",
-                                                         "pluginId":  "A6W9",
-                                                         "inputs":  8,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_003_20261128_1252.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_003_20261128_1252.dll"
-                                                     },
+    "shaders/inbox/Mecha_004_20261204_0122.fs":  {
+                                                     "hash":  "942CA6B08D10087B5934834C88E2C565FF8A97BA7E6FD04C61A80572E7300CB5",
+                                                     "builtAt":  "2026-12-04T07:59:52.7685331+09:00",
+                                                     "pluginName":  "Mecha_004_20261204_0122",
+                                                     "displayName":  "Mecha_004b",
+                                                     "pluginId":  "7EO7",
+                                                     "inputs":  8,
+                                                     "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Mecha_004_20261204_0122.dll",
+                                                     "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Mecha_004_20261204_0122.dll"
+                                                 },
+    "shaders/inbox/Glitch_015_20261201_0022.fs":  {
+                                                      "hash":  "A59780B4B5BDF9E0B0E6125A635638443556697A2EA9905934DAFFCB6E00681F",
+                                                      "builtAt":  "2026-12-01T00:29:22.5569145+09:00",
+                                                      "pluginName":  "Glitch_015_20261201_0022",
+                                                      "displayName":  "Glitch_015",
+                                                      "pluginId":  "02QZ",
+                                                      "inputs":  6,
+                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Glitch_015_20261201_0022.dll",
+                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Glitch_015_20261201_0022.dll"
+                                                  },
     "shaders/inbox/Geometric_022_20261130_2226.fs":  {
                                                          "hash":  "35834BBFCE3C37ABA606CE605D6ABAD6D89577A50B1D294306929A8060A25CC6",
                                                          "builtAt":  "2026-11-30T22:56:40.4866377+09:00",
@@ -58,6 +68,16 @@
                                                          "inputs":  6,
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_022_20261130_2226.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_022_20261130_2226.dll"
+                                                     },
+    "shaders/inbox/Geometric_025_20261130_2344.fs":  {
+                                                         "hash":  "BF1D9BC194EE601627F37B196B9472BC0990B6FFE7B16A8BF24665805F5747C7",
+                                                         "builtAt":  "2026-12-01T00:18:48.6953651+09:00",
+                                                         "pluginName":  "Geometric_025_20261130_2344",
+                                                         "displayName":  "Geometric_025",
+                                                         "pluginId":  "7GSX",
+                                                         "inputs":  5,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_025_20261130_2344.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_025_20261130_2344.dll"
                                                      },
     "shaders/inbox/Geometric_020_20261130_1924.fs":  {
                                                          "hash":  "6156E56B6DB6BF2F7A871EA9BD384E0F5F250054BAA10F21F5C460973748BB0F",
@@ -89,6 +109,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_001_20261128_0537.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_001_20261128_0537.dll"
                                                      },
+    "shaders/inbox/Cyberpunk_037_20261204_0322.fs":  {
+                                                         "hash":  "5EDB0CB0405DDF2D18966295126E640B008FEA32B79E7CF10F3E423FF4076681",
+                                                         "builtAt":  "2026-12-04T03:29:42.6464614+09:00",
+                                                         "pluginName":  "Cyberpunk_037_20261204_0322",
+                                                         "displayName":  "Cyberpunk_037",
+                                                         "pluginId":  "EGT3",
+                                                         "inputs":  5,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_037_20261204_0322.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_037_20261204_0322.dll"
+                                                     },
     "shaders/inbox/Pop_007_20261130_2345.fs":  {
                                                    "hash":  "CF3591E9F63D33DE2E866F1043A5E2D40077BDB504C588CD9D0AC1FA2C54419B",
                                                    "builtAt":  "2026-12-01T00:19:03.8506449+09:00",
@@ -99,15 +129,15 @@
                                                    "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Pop_007_20261130_2345.dll",
                                                    "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Pop_007_20261130_2345.dll"
                                                },
-    "shaders/inbox/Geometric_013_20261129_2122.fs":  {
-                                                         "hash":  "24483BD6A1D7559C30ACDBEBA22643C57FE994656365FE7C52C1B63B0300B2AC",
-                                                         "builtAt":  "2026-11-30T22:56:13.9511801+09:00",
-                                                         "pluginName":  "Geometric_013_20261129_2122",
-                                                         "displayName":  "Geometric_013",
-                                                         "pluginId":  "CX4L",
-                                                         "inputs":  8,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_013_20261129_2122.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_013_20261129_2122.dll"
+    "shaders/inbox/Geometric_032_20261202_2122.fs":  {
+                                                         "hash":  "9293493D282AABCE2F3A60DCD221CB73C17B922CD13F97DBB18E98169727CD0D",
+                                                         "builtAt":  "2026-12-02T21:29:35.3049735+09:00",
+                                                         "pluginName":  "Geometric_032_20261202_2122",
+                                                         "displayName":  "Geometric_032",
+                                                         "pluginId":  "HCVM",
+                                                         "inputs":  5,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_032_20261202_2122.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_032_20261202_2122.dll"
                                                      },
     "shaders/inbox/Cyberpunk_016_20261130_2317.fs":  {
                                                          "hash":  "484C42BA0B55792C72E4348B4B5C4CB8F73CC0DD335252AB6230055F4D210B00",
@@ -139,16 +169,6 @@
                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_007_20261129_2224.dll",
                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_007_20261129_2224.dll"
                                                     },
-    "shaders/inbox/Geometric_029_20261202_0722.fs":  {
-                                                         "hash":  "0F09503429C37D21DBC24F050172D7BC0CBB20A7E3EDA5D1ACD1AE667AB99F7E",
-                                                         "builtAt":  "2026-12-02T09:29:17.5470345+09:00",
-                                                         "pluginName":  "Geometric_029_20261202_0722",
-                                                         "displayName":  "Geometric_029",
-                                                         "pluginId":  "Q51B",
-                                                         "inputs":  7,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_029_20261202_0722.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_029_20261202_0722.dll"
-                                                     },
     "shaders/inbox/Abstract_020_20261201_1322.fs":  {
                                                         "hash":  "BD2992269BF203746788228D8E20858357769608FAD16EA3B15D41D70B66FF7B",
                                                         "builtAt":  "2026-12-01T15:29:23.1278441+09:00",
@@ -189,26 +209,16 @@
                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Optical_009_20261130_2318.dll",
                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Optical_009_20261130_2318.dll"
                                                    },
-    "shaders/inbox/Abstract_019_20261201_1122.fs":  {
-                                                        "hash":  "7C5F2588F2F31F7E738DFC45999B2DB819F87F34DBCE4D321536652081A2BA74",
-                                                        "builtAt":  "2026-12-01T12:29:23.5135397+09:00",
-                                                        "pluginName":  "Abstract_019_20261201_1122",
-                                                        "displayName":  "Abstract_019",
-                                                        "pluginId":  "FMXX",
-                                                        "inputs":  6,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_019_20261201_1122.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_019_20261201_1122.dll"
-                                                    },
-    "shaders/inbox/Techno_029_20261203_1122.fs":  {
-                                                      "hash":  "997C561F6548D16FCDA78E3612ACF1AE80C6395A7B55202E76B3A4B5E853ADFB",
-                                                      "builtAt":  "2026-12-03T19:43:28.8355429+09:00",
-                                                      "pluginName":  "Techno_029_20261203_1122",
-                                                      "displayName":  "Techno_029",
-                                                      "pluginId":  "6FTS",
-                                                      "inputs":  7,
-                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_029_20261203_1122.dll",
-                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_029_20261203_1122.dll"
-                                                  },
+    "shaders/inbox/Optical_008_20261130_2226.fs":  {
+                                                       "hash":  "C83E199B7E430F981CD7AF15813CCAE576C8535FC69508369EA1F1BE9775037F",
+                                                       "builtAt":  "2026-11-30T22:57:55.6203931+09:00",
+                                                       "pluginName":  "Optical_008_20261130_2226",
+                                                       "displayName":  "Optical_008",
+                                                       "pluginId":  "92G8",
+                                                       "inputs":  5,
+                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Optical_008_20261130_2226.dll",
+                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Optical_008_20261130_2226.dll"
+                                                   },
     "shaders/inbox/Optical_010_20261130_2344.fs":  {
                                                        "hash":  "DACBB985D2532E67E04293BF2A842372A41FDE8CA4545E493BC362F094BB20DA",
                                                        "builtAt":  "2026-12-01T00:18:57.6212850+09:00",
@@ -248,6 +258,16 @@
                                                         "inputs":  6,
                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_029_20261203_1927.dll",
                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_029_20261203_1927.dll"
+                                                    },
+    "shaders/inbox/Abstract_009_20261130_0322.fs":  {
+                                                        "hash":  "A6E6611E2CD49D38978B021B002EC9332055B81623BF8D3F506A71A1F8E11A51",
+                                                        "builtAt":  "2026-11-30T22:54:26.8079218+09:00",
+                                                        "pluginName":  "Abstract_009_20261130_0322",
+                                                        "displayName":  "Abstract_009",
+                                                        "pluginId":  "K9MC",
+                                                        "inputs":  7,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_009_20261130_0322.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_009_20261130_0322.dll"
                                                     },
     "shaders/inbox/Techno_016_20261130_2225.fs":  {
                                                       "hash":  "AA4AD56A95B04DDB015CCBBAA15990E042F90861D3401EF9B12C5BAD59AF9136",
@@ -319,16 +339,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_015_20261130_2226.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_015_20261130_2226.dll"
                                                      },
-    "shaders/inbox/Abstract_015_20261130_2344.fs":  {
-                                                        "hash":  "95E1DEA20D914D2ACEAFE7227644A9DF205B24D9787767359C812979A5688BE4",
-                                                        "builtAt":  "2026-12-01T00:18:33.0892684+09:00",
-                                                        "pluginName":  "Abstract_015_20261130_2344",
-                                                        "displayName":  "Abstract_015",
-                                                        "pluginId":  "OMTW",
-                                                        "inputs":  5,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_015_20261130_2344.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_015_20261130_2344.dll"
-                                                    },
+    "shaders/inbox/Techno_030_20261203_1322.fs":  {
+                                                      "hash":  "6AA2710AAE0365AECD67A095027510B6E05DBAABE1933E18D728C75394DD407C",
+                                                      "builtAt":  "2026-12-03T19:43:32.2403878+09:00",
+                                                      "pluginName":  "Techno_030_20261203_1322",
+                                                      "displayName":  "Techno_030",
+                                                      "pluginId":  "4GSW",
+                                                      "inputs":  5,
+                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_030_20261203_1322.dll",
+                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_030_20261203_1322.dll"
+                                                  },
     "shaders/inbox/Abstract_016_20261201_0123.fs":  {
                                                         "hash":  "8B0D67FD15726C3E0EE32AB1A52CFDDF767003A8F769038C88DC0F82DCCB2664",
                                                         "builtAt":  "2026-12-01T09:26:43.0931026+09:00",
@@ -349,16 +369,6 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_004_20261128_2022.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_004_20261128_2022.dll"
                                                      },
-    "shaders/inbox/Pop_012_20261203_0822.fs":  {
-                                                   "hash":  "04EC619825C14474699D9E6DFD43DCE2E48523B1EB8BC11A57F695B3E144E807",
-                                                   "builtAt":  "2026-12-03T19:43:19.0544221+09:00",
-                                                   "pluginName":  "Pop_012_20261203_0822",
-                                                   "displayName":  "Pop_012",
-                                                   "pluginId":  "WAG8",
-                                                   "inputs":  5,
-                                                   "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Pop_012_20261203_0822.dll",
-                                                   "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Pop_012_20261203_0822.dll"
-                                               },
     "shaders/inbox/Cyberpunk_023_20261201_0723.fs":  {
                                                          "hash":  "FC2361C7C2C76E67F10387E15ABB4FD07A4823E150466DFD0B1A5B59CB2D00F0",
                                                          "builtAt":  "2026-12-01T09:27:09.0816833+09:00",
@@ -399,16 +409,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Glitch_002_20261128_1308.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Glitch_002_20261128_1308.dll"
                                                   },
-    "shaders/inbox/Abstract_005_20261129_0724.fs":  {
-                                                        "hash":  "FA275753F8A024C73BA09B6E0517FBAB660B7389156E704EA303F5647ACD7FBF",
-                                                        "builtAt":  "2026-11-30T22:54:14.2539760+09:00",
-                                                        "pluginName":  "Abstract_005_20261129_0724",
-                                                        "displayName":  "Abstract_005",
-                                                        "pluginId":  "O9DV",
-                                                        "inputs":  7,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_005_20261129_0724.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_005_20261129_0724.dll"
-                                                    },
+    "shaders/inbox/Geometric_038_20261204_0222.fs":  {
+                                                         "hash":  "AA68553FB5BEFFA77BCFF91FB97E9913E1C8BC4E67C90DEFD5057168B049E461",
+                                                         "builtAt":  "2026-12-04T03:29:46.9208970+09:00",
+                                                         "pluginName":  "Geometric_038_20261204_0222",
+                                                         "displayName":  "Geometric_038",
+                                                         "pluginId":  "IF1V",
+                                                         "inputs":  5,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_038_20261204_0222.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_038_20261204_0222.dll"
+                                                     },
     "shaders/inbox/Techno_001_20261128_0438.fs":  {
                                                       "hash":  "42ED757227014E93AA33F8236C8C54E0D00EE098CB4ADE54AAF6471903DDDE0D",
                                                       "builtAt":  "2026-11-30T22:58:11.8051638+09:00",
@@ -419,6 +429,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_001_20261128_0438.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_001_20261128_0438.dll"
                                                   },
+    "shaders/inbox/Cyberpunk_038_20261204_0522.fs":  {
+                                                         "hash":  "A2953104B91CCA2AF383C510739DF622D76A77E71C8918A78E3FE5C9D5DA2952",
+                                                         "builtAt":  "2026-12-04T06:29:27.6645747+09:00",
+                                                         "pluginName":  "Cyberpunk_038_20261204_0522",
+                                                         "displayName":  "Cyberpunk_038",
+                                                         "pluginId":  "73I2",
+                                                         "inputs":  6,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_038_20261204_0522.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_038_20261204_0522.dll"
+                                                     },
     "shaders/inbox/Pop_006_20261130_2345.fs":  {
                                                    "hash":  "868684B8B3E30EB374AE5D57B3CAC5C8F9C2954B5EA602B287BD39C38FDA6D13",
                                                    "builtAt":  "2026-12-01T00:19:00.6935693+09:00",
@@ -499,16 +519,26 @@
                                                    "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Pop_011_20261203_0322.dll",
                                                    "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Pop_011_20261203_0322.dll"
                                                },
-    "shaders/inbox/Abstract_009_20261130_0322.fs":  {
-                                                        "hash":  "A6E6611E2CD49D38978B021B002EC9332055B81623BF8D3F506A71A1F8E11A51",
-                                                        "builtAt":  "2026-11-30T22:54:26.8079218+09:00",
-                                                        "pluginName":  "Abstract_009_20261130_0322",
-                                                        "displayName":  "Abstract_009",
-                                                        "pluginId":  "K9MC",
-                                                        "inputs":  7,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_009_20261130_0322.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_009_20261130_0322.dll"
-                                                    },
+    "shaders/inbox/Geometric_039_20261204_0422.fs":  {
+                                                         "hash":  "60ED921FC56B99D38BDB93AD9C93AEA7EEEFAEC2691A99527DDF30D31CF927FD",
+                                                         "builtAt":  "2026-12-04T06:29:31.3341318+09:00",
+                                                         "pluginName":  "Geometric_039_20261204_0422",
+                                                         "displayName":  "Geometric_039",
+                                                         "pluginId":  "0HDD",
+                                                         "inputs":  5,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_039_20261204_0422.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_039_20261204_0422.dll"
+                                                     },
+    "shaders/inbox/Techno_029_20261203_1122.fs":  {
+                                                      "hash":  "997C561F6548D16FCDA78E3612ACF1AE80C6395A7B55202E76B3A4B5E853ADFB",
+                                                      "builtAt":  "2026-12-03T19:43:28.8355429+09:00",
+                                                      "pluginName":  "Techno_029_20261203_1122",
+                                                      "displayName":  "Techno_029",
+                                                      "pluginId":  "6FTS",
+                                                      "inputs":  7,
+                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_029_20261203_1122.dll",
+                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_029_20261203_1122.dll"
+                                                  },
     "shaders/inbox/Geometric_030_20261202_1427.fs":  {
                                                          "hash":  "92A7B827584B409DB9CF4611CE2D345BA6008D9CDEEDD941F78CEC145FE83B6E",
                                                          "builtAt":  "2026-12-02T15:29:29.9084255+09:00",
@@ -559,16 +589,6 @@
                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_023_20261202_0023.dll",
                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_023_20261202_0023.dll"
                                                     },
-    "shaders/inbox/Geometric_031_20261202_1922.fs":  {
-                                                         "hash":  "39B5ACA0AB0E206C185D2638D72E22DAD40A888D161ABE8FA619FD7C1F5DDBD5",
-                                                         "builtAt":  "2026-12-02T21:29:32.0114971+09:00",
-                                                         "pluginName":  "Geometric_031_20261202_1922",
-                                                         "displayName":  "Geometric_031",
-                                                         "pluginId":  "PR23",
-                                                         "inputs":  7,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_031_20261202_1922.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_031_20261202_1922.dll"
-                                                     },
     "shaders/inbox/Optical_002_20261128_1922.fs":  {
                                                        "hash":  "F27DEDF65206DE9280C8E88FC95253F713D5B04E4DA5B915155365908DD814E7",
                                                        "builtAt":  "2026-11-30T22:57:32.0714271+09:00",
@@ -599,16 +619,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_010_20261129_2324.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_010_20261129_2324.dll"
                                                      },
-    "shaders/inbox/Geometric_001_20261128_0813.fs":  {
-                                                         "hash":  "4891C385FAD298DD2922145B70733F92C6F3122A4AFB359EAEA7BAB565F37D98",
-                                                         "builtAt":  "2026-11-30T22:55:32.5723550+09:00",
-                                                         "pluginName":  "Geometric_001_20261128_0813",
-                                                         "displayName":  "Geometric_001b",
-                                                         "pluginId":  "PMMR",
-                                                         "inputs":  7,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_001_20261128_0813.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_001_20261128_0813.dll"
-                                                     },
+    "shaders/inbox/Mecha_001_20261203_0223.fs":  {
+                                                     "hash":  "A7FEF0C0D45144E4A590D94598D2155E539986D8BC2B44F8667C369EFBF1DC34",
+                                                     "builtAt":  "2026-12-03T19:43:06.9903975+09:00",
+                                                     "pluginName":  "Mecha_001_20261203_0223",
+                                                     "displayName":  "Mecha_001",
+                                                     "pluginId":  "Y6JZ",
+                                                     "inputs":  6,
+                                                     "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Mecha_001_20261203_0223.dll",
+                                                     "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Mecha_001_20261203_0223.dll"
+                                                 },
     "shaders/inbox/Glitch_004_20261128_1822.fs":  {
                                                       "hash":  "979EAAE29A01B6AB7979EF6F0EFC43FD6EDCD0D1B03998FA5E39965F60C63EB1",
                                                       "builtAt":  "2026-11-30T22:57:02.2403566+09:00",
@@ -679,16 +699,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_014_20261130_1522.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_014_20261130_1522.dll"
                                                   },
-    "shaders/inbox/20261128_0737_L3_Techno_BrutalistMonolith.fs":  {
-                                                                       "hash":  "29105C9CF7EAD9A114A0FFB362920CFC666C66A147DE194EDB8D6F1D40D969C6",
-                                                                       "builtAt":  "2026-11-30T22:53:54.2528047+09:00",
-                                                                       "pluginName":  "20261128_0737_L3_Techno_BrutalistMonolith",
-                                                                       "displayName":  "Tec_0737_Brutali",
-                                                                       "pluginId":  "JMBH",
-                                                                       "inputs":  7,
-                                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\20261128_0737_L3_Techno_BrutalistMonolith.dll",
-                                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\20261128_0737_L3_Techno_BrutalistMonolith.dll"
-                                                                   },
+    "shaders/inbox/Geometric_013_20261129_2122.fs":  {
+                                                         "hash":  "24483BD6A1D7559C30ACDBEBA22643C57FE994656365FE7C52C1B63B0300B2AC",
+                                                         "builtAt":  "2026-11-30T22:56:13.9511801+09:00",
+                                                         "pluginName":  "Geometric_013_20261129_2122",
+                                                         "displayName":  "Geometric_013",
+                                                         "pluginId":  "CX4L",
+                                                         "inputs":  8,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_013_20261129_2122.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_013_20261129_2122.dll"
+                                                     },
     "shaders/inbox/Pop_004_20261130_2318.fs":  {
                                                    "hash":  "8626DBCF9CB002E0D6871801600CB4B53908253D0C2263220C27756A848A7AE1",
                                                    "builtAt":  "2026-11-30T23:22:00.2401836+09:00",
@@ -729,16 +749,6 @@
                                                    "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Pop_003_20261130_2226.dll",
                                                    "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Pop_003_20261130_2226.dll"
                                                },
-    "shaders/inbox/Abstract_001_20261128_0238.fs":  {
-                                                        "hash":  "C5514AF4DC1D947715082D09EF77F80B90C1C6F35F2B83CCF59FB5C789870051",
-                                                        "builtAt":  "2026-11-30T22:53:57.0747522+09:00",
-                                                        "pluginName":  "Abstract_001_20261128_0238",
-                                                        "displayName":  "Abstract_001",
-                                                        "pluginId":  "HXDR",
-                                                        "inputs":  6,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_001_20261128_0238.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_001_20261128_0238.dll"
-                                                    },
     "shaders/inbox/Geometric_005_20261128_0138.fs":  {
                                                          "hash":  "F4B277E6D463E5AE89402DFBDF219C4A82EBD95CCEFAF1CC7E4B5626D8503876",
                                                          "builtAt":  "2026-11-30T22:55:52.3577192+09:00",
@@ -749,16 +759,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_005_20261128_0138.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_005_20261128_0138.dll"
                                                      },
-    "shaders/inbox/Glitch_015_20261201_0022.fs":  {
-                                                      "hash":  "A59780B4B5BDF9E0B0E6125A635638443556697A2EA9905934DAFFCB6E00681F",
-                                                      "builtAt":  "2026-12-01T00:29:22.5569145+09:00",
-                                                      "pluginName":  "Glitch_015_20261201_0022",
-                                                      "displayName":  "Glitch_015",
-                                                      "pluginId":  "02QZ",
-                                                      "inputs":  6,
-                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Glitch_015_20261201_0022.dll",
-                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Glitch_015_20261201_0022.dll"
-                                                  },
+    "shaders/inbox/Abstract_030_20261203_2123.fs":  {
+                                                        "hash":  "E1EE58809388A4186F04D5D5BE7F5C28BC0DB95A5BCD63738C49F348674F19FC",
+                                                        "builtAt":  "2026-12-03T21:29:27.4623347+09:00",
+                                                        "pluginName":  "Abstract_030_20261203_2123",
+                                                        "displayName":  "Abstract_030",
+                                                        "pluginId":  "KBAZ",
+                                                        "inputs":  7,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_030_20261203_2123.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_030_20261203_2123.dll"
+                                                    },
     "shaders/inbox/Techno_020_20261201_0623.fs":  {
                                                       "hash":  "5652475E803C5BD56584E3E96F3CEE04EF2E84D08B2083F07AA3020A309E56FF",
                                                       "builtAt":  "2026-12-01T09:27:18.7497098+09:00",
@@ -1019,6 +1029,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_017_20261130_2317.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_017_20261130_2317.dll"
                                                   },
+    "shaders/inbox/Pop_015_20261203_2222.fs":  {
+                                                   "hash":  "881EE63847382AA028CA4EFDF0156BC1C4F207CD71DDA24987418EE98B974E77",
+                                                   "builtAt":  "2026-12-04T07:59:56.4220649+09:00",
+                                                   "pluginName":  "Pop_015_20261203_2222",
+                                                   "displayName":  "Pop_015b",
+                                                   "pluginId":  "5PP8",
+                                                   "inputs":  8,
+                                                   "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Pop_015_20261203_2222.dll",
+                                                   "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Pop_015_20261203_2222.dll"
+                                               },
     "shaders/inbox/Cyberpunk_001_20261128_0810.fs":  {
                                                          "hash":  "1180A48D6DE6F6B359F276E5249D5A7CB64D9CFABBB1A26CC12FB2D658ACE997",
                                                          "builtAt":  "2026-11-30T22:54:45.9620811+09:00",
@@ -1059,6 +1079,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_015_20261130_0422.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_015_20261130_0422.dll"
                                                      },
+    "shaders/inbox/Geometric_001_20261128_0813.fs":  {
+                                                         "hash":  "4891C385FAD298DD2922145B70733F92C6F3122A4AFB359EAEA7BAB565F37D98",
+                                                         "builtAt":  "2026-11-30T22:55:32.5723550+09:00",
+                                                         "pluginName":  "Geometric_001_20261128_0813",
+                                                         "displayName":  "Geometric_001b",
+                                                         "pluginId":  "PMMR",
+                                                         "inputs":  7,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_001_20261128_0813.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_001_20261128_0813.dll"
+                                                     },
     "shaders/inbox/Techno_024_20261202_0523.fs":  {
                                                       "hash":  "DB452AF7BD7270E7F82E3137B38A5CB036BD4309F95FB06D34BC27E4596C535D",
                                                       "builtAt":  "2026-12-02T06:29:18.6375335+09:00",
@@ -1098,6 +1128,16 @@
                                                          "inputs":  6,
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_026_20261130_2345.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_026_20261130_2345.dll"
+                                                     },
+    "shaders/inbox/Cyberpunk_003_20261128_1252.fs":  {
+                                                         "hash":  "6DF703797610C16667B07FC74FD9E24945CAC75FD96DEBF07C879CBC1A32E032",
+                                                         "builtAt":  "2026-11-30T22:54:52.4205270+09:00",
+                                                         "pluginName":  "Cyberpunk_003_20261128_1252",
+                                                         "displayName":  "Cyberpunk_003",
+                                                         "pluginId":  "A6W9",
+                                                         "inputs":  8,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_003_20261128_1252.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_003_20261128_1252.dll"
                                                      },
     "shaders/inbox/Glitch_009_20261130_1324.fs":  {
                                                       "hash":  "1A9FA742B26FCD3FAD5D79C0E04B36E885AAC51BD98709CD5F4614C98CF7E094",
@@ -1169,16 +1209,6 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_010_20261129_2022.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_010_20261129_2022.dll"
                                                   },
-    "shaders/inbox/Mecha_002_20261203_0522.fs":  {
-                                                     "hash":  "FFCA69645C2D08848AC26F2C597B9889F2356F3BA5D29F500D58DBEF927C6EBE",
-                                                     "builtAt":  "2026-12-03T19:43:10.1576423+09:00",
-                                                     "pluginName":  "Mecha_002_20261203_0522",
-                                                     "displayName":  "Mecha_002",
-                                                     "pluginId":  "1DH5",
-                                                     "inputs":  5,
-                                                     "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Mecha_002_20261203_0522.dll",
-                                                     "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Mecha_002_20261203_0522.dll"
-                                                 },
     "shaders/inbox/Techno_027_20261202_1526.fs":  {
                                                       "hash":  "68CFA6496A2713EB3C3242AD39F615BC65FA67BB3918E2789F6C86E9D06A5E9D",
                                                       "builtAt":  "2026-12-02T15:29:33.0354910+09:00",
@@ -1209,6 +1239,16 @@
                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Optical_005_20261129_1622.dll",
                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Optical_005_20261129_1622.dll"
                                                    },
+    "shaders/inbox/Abstract_004_20261129_0322.fs":  {
+                                                        "hash":  "E1D87D6451F95982A05CEF41531F27382D93681C5C9AF93BA107B7A4E54452D5",
+                                                        "builtAt":  "2026-11-30T22:54:11.3086734+09:00",
+                                                        "pluginName":  "Abstract_004_20261129_0322",
+                                                        "displayName":  "Abstract_004",
+                                                        "pluginId":  "7Y8Y",
+                                                        "inputs":  6,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_004_20261129_0322.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_004_20261129_0322.dll"
+                                                    },
     "shaders/inbox/Cyberpunk_032_20261202_2222.fs":  {
                                                          "hash":  "0BA38B3E6D07FBAC0446A520A046C349DBFD2737D86FAF2289766DBEC806030B",
                                                          "builtAt":  "2026-12-02T23:04:47.2641115+09:00",
@@ -1249,26 +1289,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_002_20261128_1107.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_002_20261128_1107.dll"
                                                      },
-    "shaders/inbox/Cyberpunk_022_20261201_0422.fs":  {
-                                                         "hash":  "E1933D455C0AF653A89BE75065FF49EEFDCDC0559C1B7B6FA297AC85AE7F83D4",
-                                                         "builtAt":  "2026-12-01T09:27:05.4406618+09:00",
-                                                         "pluginName":  "Cyberpunk_022_20261201_0422",
-                                                         "displayName":  "Cyberpunk_022",
-                                                         "pluginId":  "OGJU",
-                                                         "inputs":  6,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_022_20261201_0422.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_022_20261201_0422.dll"
-                                                     },
-    "shaders/inbox/Techno_030_20261203_1322.fs":  {
-                                                      "hash":  "6AA2710AAE0365AECD67A095027510B6E05DBAABE1933E18D728C75394DD407C",
-                                                      "builtAt":  "2026-12-03T19:43:32.2403878+09:00",
-                                                      "pluginName":  "Techno_030_20261203_1322",
-                                                      "displayName":  "Techno_030",
-                                                      "pluginId":  "4GSW",
-                                                      "inputs":  5,
-                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_030_20261203_1322.dll",
-                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_030_20261203_1322.dll"
-                                                  },
+    "shaders/inbox/Abstract_001_20261128_0238.fs":  {
+                                                        "hash":  "C5514AF4DC1D947715082D09EF77F80B90C1C6F35F2B83CCF59FB5C789870051",
+                                                        "builtAt":  "2026-11-30T22:53:57.0747522+09:00",
+                                                        "pluginName":  "Abstract_001_20261128_0238",
+                                                        "displayName":  "Abstract_001",
+                                                        "pluginId":  "HXDR",
+                                                        "inputs":  6,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_001_20261128_0238.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_001_20261128_0238.dll"
+                                                    },
     "shaders/inbox/Techno_025_20261202_0624.fs":  {
                                                       "hash":  "390E51C43F9A8F755F033C3B0751718F1560FDD1070A6DFA8760C7E87355F02D",
                                                       "builtAt":  "2026-12-02T06:29:21.1632229+09:00",
@@ -1299,16 +1329,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_003_20261128_1053.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_003_20261128_1053.dll"
                                                   },
-    "shaders/inbox/Optical_008_20261130_2226.fs":  {
-                                                       "hash":  "C83E199B7E430F981CD7AF15813CCAE576C8535FC69508369EA1F1BE9775037F",
-                                                       "builtAt":  "2026-11-30T22:57:55.6203931+09:00",
-                                                       "pluginName":  "Optical_008_20261130_2226",
-                                                       "displayName":  "Optical_008",
-                                                       "pluginId":  "92G8",
-                                                       "inputs":  5,
-                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Optical_008_20261130_2226.dll",
-                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Optical_008_20261130_2226.dll"
-                                                   },
+    "shaders/inbox/Pop_012_20261203_0822.fs":  {
+                                                   "hash":  "04EC619825C14474699D9E6DFD43DCE2E48523B1EB8BC11A57F695B3E144E807",
+                                                   "builtAt":  "2026-12-03T19:43:19.0544221+09:00",
+                                                   "pluginName":  "Pop_012_20261203_0822",
+                                                   "displayName":  "Pop_012",
+                                                   "pluginId":  "WAG8",
+                                                   "inputs":  5,
+                                                   "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Pop_012_20261203_0822.dll",
+                                                   "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Pop_012_20261203_0822.dll"
+                                               },
     "shaders/inbox/Glitch_018_20261202_2303.fs":  {
                                                       "hash":  "7F2065B9B9215896C8CA83D100B7BF6503304B36926A31C77489576D36CAB509",
                                                       "builtAt":  "2026-12-02T23:05:01.2066987+09:00",
@@ -1369,16 +1399,6 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_034_20261202_2303.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_034_20261202_2303.dll"
                                                      },
-    "shaders/inbox/Mecha_001_20261203_0223.fs":  {
-                                                     "hash":  "A7FEF0C0D45144E4A590D94598D2155E539986D8BC2B44F8667C369EFBF1DC34",
-                                                     "builtAt":  "2026-12-03T19:43:06.9903975+09:00",
-                                                     "pluginName":  "Mecha_001_20261203_0223",
-                                                     "displayName":  "Mecha_001",
-                                                     "pluginId":  "Y6JZ",
-                                                     "inputs":  6,
-                                                     "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Mecha_001_20261203_0223.dll",
-                                                     "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Mecha_001_20261203_0223.dll"
-                                                 },
     "shaders/inbox/Abstract_024_20261202_0222.fs":  {
                                                         "hash":  "55B0E65B07B19CFD4B7A6510F8905A5D4E37ECC2869DB197FB2D804EEF909C3D",
                                                         "builtAt":  "2026-12-02T03:29:16.1407121+09:00",
@@ -1408,6 +1428,16 @@
                                                         "inputs":  5,
                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_027_20261202_2302.dll",
                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_027_20261202_2302.dll"
+                                                    },
+    "shaders/inbox/Abstract_019_20261201_1122.fs":  {
+                                                        "hash":  "7C5F2588F2F31F7E738DFC45999B2DB819F87F34DBCE4D321536652081A2BA74",
+                                                        "builtAt":  "2026-12-01T12:29:23.5135397+09:00",
+                                                        "pluginName":  "Abstract_019_20261201_1122",
+                                                        "displayName":  "Abstract_019",
+                                                        "pluginId":  "FMXX",
+                                                        "inputs":  6,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_019_20261201_1122.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_019_20261201_1122.dll"
                                                     },
     "shaders/inbox/Cyberpunk_006_20261128_2222.fs":  {
                                                          "hash":  "3CA9059D8A4C278C03FC772FD69F10028A3F261AD6E31C05EC008BF7339961FA",
@@ -1439,16 +1469,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_024_20261130_2318.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_024_20261130_2318.dll"
                                                      },
-    "shaders/inbox/Abstract_001_20261128_1022.fs":  {
-                                                        "hash":  "368A827DB523C6DCDF046DBBA988D23EAB3A8BC51CB98F62A6FF236D50B277D9",
-                                                        "builtAt":  "2026-11-30T22:53:59.8104907+09:00",
-                                                        "pluginName":  "Abstract_001_20261128_1022",
-                                                        "displayName":  "Abstract_001b",
-                                                        "pluginId":  "KWYB",
-                                                        "inputs":  7,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_001_20261128_1022.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_001_20261128_1022.dll"
-                                                    },
+    "shaders/inbox/Mecha_002_20261203_0522.fs":  {
+                                                     "hash":  "FFCA69645C2D08848AC26F2C597B9889F2356F3BA5D29F500D58DBEF927C6EBE",
+                                                     "builtAt":  "2026-12-03T19:43:10.1576423+09:00",
+                                                     "pluginName":  "Mecha_002_20261203_0522",
+                                                     "displayName":  "Mecha_002",
+                                                     "pluginId":  "1DH5",
+                                                     "inputs":  5,
+                                                     "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Mecha_002_20261203_0522.dll",
+                                                     "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Mecha_002_20261203_0522.dll"
+                                                 },
     "shaders/inbox/Glitch_001_20261128_1009.fs":  {
                                                       "hash":  "9015FC61B61D2A1AB92058172846560E20B53539A446B862FDD64DB85F9E198D",
                                                       "builtAt":  "2026-11-30T22:56:48.0898777+09:00",
@@ -1459,16 +1489,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Glitch_001_20261128_1009.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Glitch_001_20261128_1009.dll"
                                                   },
-    "shaders/inbox/Geometric_032_20261202_2122.fs":  {
-                                                         "hash":  "9293493D282AABCE2F3A60DCD221CB73C17B922CD13F97DBB18E98169727CD0D",
-                                                         "builtAt":  "2026-12-02T21:29:35.3049735+09:00",
-                                                         "pluginName":  "Geometric_032_20261202_2122",
-                                                         "displayName":  "Geometric_032",
-                                                         "pluginId":  "HCVM",
-                                                         "inputs":  5,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_032_20261202_2122.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_032_20261202_2122.dll"
-                                                     },
+    "shaders/inbox/Abstract_005_20261129_0724.fs":  {
+                                                        "hash":  "FA275753F8A024C73BA09B6E0517FBAB660B7389156E704EA303F5647ACD7FBF",
+                                                        "builtAt":  "2026-11-30T22:54:14.2539760+09:00",
+                                                        "pluginName":  "Abstract_005_20261129_0724",
+                                                        "displayName":  "Abstract_005",
+                                                        "pluginId":  "O9DV",
+                                                        "inputs":  7,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_005_20261129_0724.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_005_20261129_0724.dll"
+                                                    },
     "shaders/inbox/Abstract_002_20261128_0338.fs":  {
                                                         "hash":  "9EBF1ACDCB04BFAD2BB0476A78CEE128F2AC2A793987B078D82DC44272E625A0",
                                                         "builtAt":  "2026-11-30T22:54:02.7508248+09:00",
@@ -1479,16 +1509,36 @@
                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_002_20261128_0338.dll",
                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_002_20261128_0338.dll"
                                                     },
-    "shaders/inbox/Abstract_013_20261130_2226.fs":  {
-                                                        "hash":  "6F58C87221A8ED0791CBCB58AB149013CEF9045DDD1D6F6EE45E5A1D7FB58684",
-                                                        "builtAt":  "2026-11-30T22:54:39.8772841+09:00",
-                                                        "pluginName":  "Abstract_013_20261130_2226",
-                                                        "displayName":  "Abstract_013",
-                                                        "pluginId":  "DBQG",
-                                                        "inputs":  5,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_013_20261130_2226.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_013_20261130_2226.dll"
+    "shaders/inbox/20261128_0737_L3_Techno_BrutalistMonolith.fs":  {
+                                                                       "hash":  "29105C9CF7EAD9A114A0FFB362920CFC666C66A147DE194EDB8D6F1D40D969C6",
+                                                                       "builtAt":  "2026-11-30T22:53:54.2528047+09:00",
+                                                                       "pluginName":  "20261128_0737_L3_Techno_BrutalistMonolith",
+                                                                       "displayName":  "Tec_0737_Brutali",
+                                                                       "pluginId":  "JMBH",
+                                                                       "inputs":  7,
+                                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\20261128_0737_L3_Techno_BrutalistMonolith.dll",
+                                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\20261128_0737_L3_Techno_BrutalistMonolith.dll"
+                                                                   },
+    "shaders/inbox/Abstract_001_20261128_1022.fs":  {
+                                                        "hash":  "368A827DB523C6DCDF046DBBA988D23EAB3A8BC51CB98F62A6FF236D50B277D9",
+                                                        "builtAt":  "2026-11-30T22:53:59.8104907+09:00",
+                                                        "pluginName":  "Abstract_001_20261128_1022",
+                                                        "displayName":  "Abstract_001b",
+                                                        "pluginId":  "KWYB",
+                                                        "inputs":  7,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_001_20261128_1022.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_001_20261128_1022.dll"
                                                     },
+    "shaders/inbox/Techno_001_20261128_0937.fs":  {
+                                                      "hash":  "E8C0E25775D02A19FD9FBB491A807B127C80019681AE978156EBA925C50C4B0E",
+                                                      "builtAt":  "2026-11-30T22:58:14.9097488+09:00",
+                                                      "pluginName":  "Techno_001_20261128_0937",
+                                                      "displayName":  "Techno_001b",
+                                                      "pluginId":  "6FJW",
+                                                      "inputs":  7,
+                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_001_20261128_0937.dll",
+                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_001_20261128_0937.dll"
+                                                  },
     "shaders/inbox/Geometric_021_20261130_2225.fs":  {
                                                          "hash":  "D279BF22B0AA6C9029F1601003EFDB85BFD1750B20728EDCE1675060B1864707",
                                                          "builtAt":  "2026-11-30T22:56:36.9853981+09:00",
@@ -1499,15 +1549,15 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_021_20261130_2225.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_021_20261130_2225.dll"
                                                      },
-    "shaders/inbox/Geometric_025_20261130_2344.fs":  {
-                                                         "hash":  "BF1D9BC194EE601627F37B196B9472BC0990B6FFE7B16A8BF24665805F5747C7",
-                                                         "builtAt":  "2026-12-01T00:18:48.6953651+09:00",
-                                                         "pluginName":  "Geometric_025_20261130_2344",
-                                                         "displayName":  "Geometric_025",
-                                                         "pluginId":  "7GSX",
-                                                         "inputs":  5,
-                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_025_20261130_2344.dll",
-                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_025_20261130_2344.dll"
+    "shaders/inbox/Geometric_031_20261202_1922.fs":  {
+                                                         "hash":  "39B5ACA0AB0E206C185D2638D72E22DAD40A888D161ABE8FA619FD7C1F5DDBD5",
+                                                         "builtAt":  "2026-12-02T21:29:32.0114971+09:00",
+                                                         "pluginName":  "Geometric_031_20261202_1922",
+                                                         "displayName":  "Geometric_031",
+                                                         "pluginId":  "PR23",
+                                                         "inputs":  7,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_031_20261202_1922.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_031_20261202_1922.dll"
                                                      },
     "shaders/inbox/Techno_005_20261128_1222.fs":  {
                                                       "hash":  "46C595FAA4A274EB9E2AA5B40A9A3AEB74066D7C094039BDCA92F1CECF1572BE",
@@ -1549,6 +1599,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_025_20261201_1422.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_025_20261201_1422.dll"
                                                      },
+    "shaders/inbox/Abstract_013_20261130_2226.fs":  {
+                                                        "hash":  "6F58C87221A8ED0791CBCB58AB149013CEF9045DDD1D6F6EE45E5A1D7FB58684",
+                                                        "builtAt":  "2026-11-30T22:54:39.8772841+09:00",
+                                                        "pluginName":  "Abstract_013_20261130_2226",
+                                                        "displayName":  "Abstract_013",
+                                                        "pluginId":  "DBQG",
+                                                        "inputs":  5,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_013_20261130_2226.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_013_20261130_2226.dll"
+                                                    },
     "shaders/inbox/Geometric_004_20261128_0059.fs":  {
                                                          "hash":  "B4CC0607FB0D2938C7F60167E0E475179F986815529AC48D59BF9710B5AE9090",
                                                          "builtAt":  "2026-11-30T22:55:46.7338526+09:00",
@@ -1589,16 +1649,16 @@
                                                                            "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\20261128_0636_L3_Geometric_SacredHyperMandala.dll",
                                                                            "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\20261128_0636_L3_Geometric_SacredHyperMandala.dll"
                                                                        },
-    "shaders/inbox/Abstract_004_20261129_0322.fs":  {
-                                                        "hash":  "E1D87D6451F95982A05CEF41531F27382D93681C5C9AF93BA107B7A4E54452D5",
-                                                        "builtAt":  "2026-11-30T22:54:11.3086734+09:00",
-                                                        "pluginName":  "Abstract_004_20261129_0322",
-                                                        "displayName":  "Abstract_004",
-                                                        "pluginId":  "7Y8Y",
-                                                        "inputs":  6,
-                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_004_20261129_0322.dll",
-                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_004_20261129_0322.dll"
-                                                    },
+    "shaders/inbox/Geometric_029_20261202_0722.fs":  {
+                                                         "hash":  "0F09503429C37D21DBC24F050172D7BC0CBB20A7E3EDA5D1ACD1AE667AB99F7E",
+                                                         "builtAt":  "2026-12-02T09:29:17.5470345+09:00",
+                                                         "pluginName":  "Geometric_029_20261202_0722",
+                                                         "displayName":  "Geometric_029",
+                                                         "pluginId":  "Q51B",
+                                                         "inputs":  7,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_029_20261202_0722.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_029_20261202_0722.dll"
+                                                     },
     "shaders/inbox/Geometric_005_20261128_1522.fs":  {
                                                          "hash":  "E7B63BB0958E31F60D73D8B1056646320074C428223AC7AB0EFF7AAFB1D20AB3",
                                                          "builtAt":  "2026-11-30T22:55:55.2325159+09:00",
@@ -1629,6 +1689,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Geometric_027_20261201_1923.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Geometric_027_20261201_1923.dll"
                                                      },
+    "shaders/inbox/Cyberpunk_036_20261203_2022.fs":  {
+                                                         "hash":  "B8718BA5EE4E63B665A33FB4DCDE2683F351B560EF11EE67511B390CC464DE2E",
+                                                         "builtAt":  "2026-12-03T21:29:31.3321274+09:00",
+                                                         "pluginName":  "Cyberpunk_036_20261203_2022",
+                                                         "displayName":  "Cyberpunk_036",
+                                                         "pluginId":  "PY5B",
+                                                         "inputs":  5,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_036_20261203_2022.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_036_20261203_2022.dll"
+                                                     },
     "shaders/inbox/Cyberpunk_017_20261130_2318.fs":  {
                                                          "hash":  "1D002A3C42D6156E9BFDFFFD2AC73F828D9C8B5E5ADF9FA5680AE1004C070BA2",
                                                          "builtAt":  "2026-11-30T23:21:46.0582134+09:00",
@@ -1639,16 +1709,16 @@
                                                          "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_017_20261130_2318.dll",
                                                          "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_017_20261130_2318.dll"
                                                      },
-    "shaders/inbox/Techno_001_20261128_0937.fs":  {
-                                                      "hash":  "E8C0E25775D02A19FD9FBB491A807B127C80019681AE978156EBA925C50C4B0E",
-                                                      "builtAt":  "2026-11-30T22:58:14.9097488+09:00",
-                                                      "pluginName":  "Techno_001_20261128_0937",
-                                                      "displayName":  "Techno_001b",
-                                                      "pluginId":  "6FJW",
-                                                      "inputs":  7,
-                                                      "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Techno_001_20261128_0937.dll",
-                                                      "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Techno_001_20261128_0937.dll"
-                                                  },
+    "shaders/inbox/Cyberpunk_022_20261201_0422.fs":  {
+                                                         "hash":  "E1933D455C0AF653A89BE75065FF49EEFDCDC0559C1B7B6FA297AC85AE7F83D4",
+                                                         "builtAt":  "2026-12-01T09:27:05.4406618+09:00",
+                                                         "pluginName":  "Cyberpunk_022_20261201_0422",
+                                                         "displayName":  "Cyberpunk_022",
+                                                         "pluginId":  "OGJU",
+                                                         "inputs":  6,
+                                                         "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Cyberpunk_022_20261201_0422.dll",
+                                                         "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Cyberpunk_022_20261201_0422.dll"
+                                                     },
     "shaders/inbox/Abstract_028_20261203_1522.fs":  {
                                                         "hash":  "AD565BC6FAB887D4D6AA470E0AD1434352A899C7486B92FBB05DAAB61DB3F8FB",
                                                         "builtAt":  "2026-12-03T19:42:41.8567571+09:00",
@@ -1739,6 +1809,16 @@
                                                       "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Glitch_010_20261130_1722.dll",
                                                       "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Glitch_010_20261130_1722.dll"
                                                   },
+    "shaders/inbox/Abstract_015_20261130_2344.fs":  {
+                                                        "hash":  "95E1DEA20D914D2ACEAFE7227644A9DF205B24D9787767359C812979A5688BE4",
+                                                        "builtAt":  "2026-12-01T00:18:33.0892684+09:00",
+                                                        "pluginName":  "Abstract_015_20261130_2344",
+                                                        "displayName":  "Abstract_015",
+                                                        "pluginId":  "OMTW",
+                                                        "inputs":  5,
+                                                        "extraDll":  "C:\\Users\\manab\\Documents\\Resolume Arena\\Extra Effects\\Abstract_015_20261130_2344.dll",
+                                                        "distDll":  "C:\\workspace\\bird\\02_artist\\vj-workspace\\dist\\dll\\Abstract_015_20261130_2344.dll"
+                                                    },
     "shaders/inbox/Cyberpunk_030_20261202_1624.fs":  {
                                                          "hash":  "FF1F13933E1F87EF631B4972C0943B6D030D2727D4198219B2E99726E7CE023A",
                                                          "builtAt":  "2026-12-02T18:29:32.5214847+09:00",
