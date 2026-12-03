@@ -292,9 +292,9 @@ Create 1 original ISF 2.0 fragment shader (.fs).
 - Layer: ${spec.layerRole}
 Rules:
 1. Start with strict ISF 2.0 JSON: /*{ "ISFVSN": "2.0", "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 0.8, "MIN": 0.0, "MAX": 3.0 }, ... ] }*/ (double-quoted uppercase keys only, never "parameters").
-2. 6-8 float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift"; do NOT define "reverse", "timeline", "blackCut", or "outputGain").
+2. 7-8 rich, meaningful float INPUTS (include "speed" DEFAULT 0.6~1.0 and "hueShift", plus controls for scale/size, density/complexity, glow/specular, pulse, rotation/twist, or lightAngle; do NOT define "reverse", "timeline", "blackCut", or "outputGain").
 3. No harsh strobes/flashing; if any "strobe"/"flash"/"blink" param exists, DEFAULT must be 0.0.
-4. Anti-whiteout & visibility: dark/black background (RGB < 0.05) with negative space, BOLD bright visible foreground shapes/beams (peak RGB 0.8~1.0, never dim/faint) even at TIME=0 for thumbnails, modest glowIntensity (DEFAULT 0.7~1.0, MAX <= 1.5), soft highlight compression.
+4. Anti-whiteout & 3D Depth: dark/black background (RGB < 0.05) with negative space, BOLD bright visible foreground shapes/beams (peak RGB 0.8~1.0, never dim/faint) even at TIME=0 for thumbnails, modest glowIntensity (DEFAULT 0.7~1.0, MAX <= 1.5), soft highlight compression. Where appropriate (Mecha, Techno, Pop, Geometric), use lightweight 2.5D SDF normal lighting (moving 3D point light, specular highlight, rim light) or <=40-step raymarching for rich 3D depth without heavy GPU load.
 5. 3D Raymarching camera safety: NEVER place any geometry/cylinder/wall along the camera ray origin! If ro is at (0,0,z), keep length(p.xy) < 1.0 completely EMPTY (never subtract/union a central cylinder at (0,0)), OR orbit camera outside at radius >= 4.0 looking at origin.
 6. Single-pass only (RENDERSIZE, TIME, gl_FragCoord, gl_FragColor). Do NOT re-declare uniform RENDERSIZE or TIME. Double-check every variable name and syntax (no typos, no stray labels like "state:", no undeclared variables). Valid OpenGL 2.1/3.3/4.1 GLSL.
 7. Layer 3 alpha MUST use max channel: float alpha = clamp(max(col.r, max(col.g, col.b)) * 1.3, 0.0, 1.0); (NEVER use dot() luminance for alpha, which makes blue/red lasers too faint). Layer 2 alpha = 1.0.
