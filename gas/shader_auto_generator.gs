@@ -46,10 +46,10 @@ const SHADER_CATEGORIES = [
   },
   {
     code: 'Cyberpunk',
-    name: 'サイバーパンク＆EDM（ステージレーザー・ネオンハイウェイ・エナジーウェーブ）',
+    name: 'EDMフェス＆サイバー（ネオンゲート・対称レーザー・3Dキューブ・光跡リボン）',
     weight: 20,
     layers: [3, 4],
-    prompt: 'High-energy EDM festival stage & Cyberpunk visual with BOLD, FAST, FULL-SCREEN MOTION. Pick from: sweeping volumetric concert laser beams fanning across the frame, high-speed neon cyber-city perspective grid/highway flying toward the camera, or pulsing multi-ring energy shockwaves. Do NOT make static/slow HUD radars or thin telemetry scanners.'
+    prompt: 'Mainstage EDM Festival VJ Loop (Ultra / Tomorrowland / EDC LED wall aesthetic) using crisp 2D/2.5D perspective math & thick volumetric neon bloom (avoid Cyberpunk HUDs, thin telemetry lines, or dark empty scenes). Pick ONE high-impact EDM motif: (1) high-speed 3D perspective neon tunnel of glowing hexagon/triangle/diamond gates rushing toward the camera with mirror symmetry, (2) mirror-symmetric X-wing / V-shaped concert laser fans & spotlights with smoky volumetric glow, (3) 3D perspective neon equalizer cubes/bars bouncing on a reflective floor & ceiling, or (4) fast curving warp-speed neon light ribbons flying outward from the center. Use vivid complementary neon palettes (Electric Cyan + Hot Magenta, Laser Red + Deep Blue, or Acid Lime + Violet) on a deep black background with thick, punchy glow.'
   },
   {
     code: 'Abstract',
