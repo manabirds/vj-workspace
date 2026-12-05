@@ -12,9 +12,7 @@ const CONFIG = {
   GEMINI_MODELS: [
     'gemini-3.8-flash',      // メイン（最新・高コーディング品質・RPD 20）
     'gemini-3.5-flash',      // フォールバック1
-    'gemini-3.5-flash-lite', // フォールバック2
-    'gemini-2.5-flash',      // フォールバック3
-    'gemini-2.5-flash-lite'  // フォールバック4
+    'gemini-3.5-flash-lite'  // フォールバック2
   ]
 };
 
@@ -276,9 +274,7 @@ function getModelsForCurrentTime() {
   console.log(`Time-based model routing (JST ${hour}:xx Night): prioritizing gemini-3.5-flash-lite`);
   return [
     'gemini-3.5-flash-lite',
-    'gemini-2.5-flash-lite',
-    'gemini-3.5-flash',
-    'gemini-2.5-flash'
+    'gemini-3.5-flash'
   ];
 }
 
@@ -333,11 +329,16 @@ Return JSON:
 
   let lastError = null;
   const models = forcedModel ? [forcedModel] : getModelsForCurrentTime();
+  const startedAtMs = Date.now();
+  const MAX_ELAPSED_MS = 240000; // GAS 6分上限対策（4分で生成ループを打ち切り）
 
   for (let i = 0; i < models.length; i++) {
+    if (Date.now() - startedAtMs > MAX_ELAPSED_MS) {
+      throw lastError || new Error('Gemini API 呼び出しの合計経過時間が上限（240秒）に達しました。');
+    }
     const model = models[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const maxAttempts = (i === 0 && models.length > 1) ? 1 : 2;
+    const maxAttempts = 1;
 
     // モデル世代に合わせて generationConfig を構築（thinkingLevel は Gemini 3.x 系のみ付与）
     const genConfig = {
@@ -374,8 +375,8 @@ Return JSON:
       if (status !== 200) {
         lastError = new Error(`[${model}] Gemini API Error (${status}): ${body}`);
         console.warn(`Attempt ${attempt} (${model}) failed: ${lastError.message}`);
-        if (status === 429 || status === 503) {
-          Utilities.sleep(3000);
+        if (status === 404 || status === 429 || status === 503) {
+          Utilities.sleep(1500);
           break;
         }
         Utilities.sleep(1000);
@@ -479,7 +480,7 @@ function pushFileToGitHub(token, filePath, contentText, commitMessage, skipExist
  */
 function getNextCategoryNumber(token, categoryCode) {
   const url = `https://api.github.com/repos/${CONFIG.GITHUB_OWNER}/${CONFIG.GITHUB_REPO}/contents/${CONFIG.TARGET_DIR}?ref=${CONFIG.GITHUB_BRANCH}`;
-  const res = UrlFetchApp.fetch(url, {
+  const res = fetchWithRetry(url, {
     method: 'get',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -487,7 +488,7 @@ function getNextCategoryNumber(token, categoryCode) {
       'X-GitHub-Api-Version': '2022-11-28'
     },
     muteHttpExceptions: true
-  });
+  }, 3);
 
   if (res.getResponseCode() !== 200) {
     return '001';
